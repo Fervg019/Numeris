@@ -1,0 +1,5 @@
+# Bank compilers (PDF -> JSON). Not needed to run the site.
+#
+#   python -m pip install -r scripts/requirements.txt
+#
+pymupdf>=2.2
