@@ -3,20 +3,7 @@
 import Link from "next/link";
 import { progressFor, unlockAt, useProgress } from "@/lib/progress";
 
-type Item = { n: string; marks: number; text: string; scheme: boolean };
-
-/** A chapter-list hint: only complete sentences, never an answer line or a
- *  fragment that ends on an equals sign. */
-function preview(text: string) {
-  let t = (text || "").replace(/\s*\[\d+\]\s*…?$/, "").replace(/\s*…$/, "");
-  t = t.replace(/\s+/g, " ").trim();
-  if (t.length < 14) return "";
-  if (/^Answer\b/i.test(t)) return "";
-  if (!/^[A-Z(]/.test(t)) return "";
-  if (!/[.!?]$/.test(t)) return "";
-  if (/[=+\-]\s*\.$/.test(t)) return "";
-  return t;
-}
+type Item = { n: string; marks: number };
 
 export function ChapterView({
   chapter,
@@ -24,7 +11,6 @@ export function ChapterView({
   chapter: {
     slug: string;
     title: string;
-    folder: string;
     index: number;
     paper: 1 | 2;
     blurb: string;
@@ -36,7 +22,8 @@ export function ChapterView({
 
   const p = progressFor(store, chapter.slug);
   const done = p.done.length;
-  const gate = unlockAt(chapter.questions.length);
+  const total = chapter.questions.length;
+  const gate = unlockAt(total);
   const unlocked = done >= gate;
   const firstUndone = chapter.questions.findIndex((q) => !p.done.includes(q.n));
   const start = firstUndone === -1 ? 0 : firstUndone;
@@ -45,13 +32,17 @@ export function ChapterView({
     <>
       <header className="shell chapter-head">
         <div className="kicker">
-          <span className="mono faint">Paper {chapter.paper} · Chapter {String(chapter.index).padStart(2, "0")}</span>
-          <span className="mono faint">Source · {chapter.folder}</span>
+          <Link href={`/bank?paper=${chapter.paper}#papers`} className="kicker-link">
+            ← Paper {chapter.paper} chapters
+          </Link>
+          <span className="mono faint">
+            Chapter {String(chapter.index).padStart(2, "0")}
+          </span>
         </div>
         <div className="chapter-title">
           <h1>{chapter.title}</h1>
           <div className="chapter-count">
-            <b>{chapter.questions.length}</b>
+            <b>{total}</b>
             <span>questions</span>
             <b>{chapter.marks}</b>
             <span>marks</span>
@@ -61,9 +52,9 @@ export function ChapterView({
       </header>
 
       <div className="shell chapter-body">
-        <div>
+        <div className="chapter-list">
           <div className="qlist">
-            {chapter.questions.map((q, i) => {
+            {chapter.questions.map((q) => {
               const isDone = p.done.includes(q.n);
               return (
                 <Link
@@ -71,14 +62,12 @@ export function ChapterView({
                   href={`/practice/${chapter.slug}/${q.n}`}
                   className={`qitem${isDone ? " is-done" : ""}`}
                 >
-                  <span className="qn">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="qt">
-                    <span className="qnum">Question {q.n}</span>
-                    {preview(q.text)}
-                  </span>
-                  <span className="qm">
-                    {isDone && <i className="tick">done</i>}
-                    {q.marks > 0 ? `${q.marks} marks` : "marks n/a"}
+                  <span className="qtitle">Question {q.n}</span>
+                  <span className="qmeta">
+                    {isDone && <i className="tick">Done</i>}
+                    <span className="qm">
+                      {q.marks > 0 ? `${q.marks} marks` : "marks n/a"}
+                    </span>
                   </span>
                 </Link>
               );
@@ -88,65 +77,49 @@ export function ChapterView({
 
         <aside className="chapter-aside">
           <div className="stat-box">
-            <div className="k">Begin</div>
-            <p>
-              Questions open one at a time. Work each one before you tick it off
-              — the scheme counts only the questions you finish.
-            </p>
+            <div className="k">Progress</div>
+            <div className="v">
+              {done}
+              <span className="muted"> / {total}</span>
+            </div>
+            <div className="bar">
+              <i
+                style={{
+                  width: `${total ? (done / total) * 100 : 0}%`,
+                }}
+              />
+            </div>
             <Link
               className="btn"
               style={{ width: "100%", marginTop: 14 }}
               href={`/practice/${chapter.slug}/${chapter.questions[start].n}`}
             >
               {done === 0
-                ? "Open question 1"
-                : done === chapter.questions.length
+                ? "Start question 1"
+                : done === total
                   ? "Review from the start"
                   : "Continue where you stopped"}
             </Link>
-          </div>
-
-          <div className="stat-box">
-            <div className="k">Progress</div>
-            <div className="v">
-              {done}
-              <span className="muted"> / {chapter.questions.length}</span>
-            </div>
-            <div className="bar">
-              <i
-                style={{
-                  width: `${chapter.questions.length ? (done / chapter.questions.length) * 100 : 0}%`,
-                }}
-              />
-            </div>
-            <p>
-              {unlocked
-                ? "The answer key for this chapter is open."
-                : `${gate - done} more question${gate - done === 1 ? "" : "s"} before the answer key opens.`}
-            </p>
           </div>
 
           <div className={`stat-box key-box${unlocked ? " open" : ""}`}>
             <div className="k">Answer key</div>
             {unlocked ? (
               <>
-                <p>All {chapter.questions.length} answers and their scheme notes.</p>
+                <p>All {total} answers and mark notes for this chapter.</p>
                 <Link
                   className="btn ghost"
                   style={{ width: "100%", marginTop: 14 }}
                   href={`/chapter/${chapter.slug}/answers`}
                 >
-                  Open the key
+                  Open the answer key
                 </Link>
               </>
             ) : (
               <>
-                <p>
-                  Locked. Opens after {gate} completed questions; individual
-                  questions also reveal once the key is open.
-                </p>
+                <p>Locked until {gate} questions are marked done.</p>
                 <div className="meter">
-                  {done}/{gate}
+                  {done}/{gate} done
                 </div>
               </>
             )}

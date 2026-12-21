@@ -7,20 +7,20 @@ export default function NotFound() {
       <Head />
       <main>
         <section className="shell lockpage">
-          <p className="eyebrow">404 · Not in the bank</p>
+          <p className="eyebrow">404 · Not found</p>
           <h1 className="display small">
-            This sheet is <em>missing</em>.
+            This page is <em>missing</em>.
           </h1>
           <p className="lede">
-            The chapter or question you asked for is not in the 4024 archive.
-            Check the address, or start again from the ledger.
+            The chapter or question you asked for is not in the 4024 question
+            bank. Check the address, or start again from the home page.
           </p>
           <div className="hero-actions">
             <Link className="btn" href="/">
-              Back to the question bank
+              Back to home
             </Link>
-            <Link className="btn ghost" href="/?paper=2">
-              Paper 2
+            <Link className="btn ghost" href="/bank">
+              Question bank
             </Link>
           </div>
         </section>

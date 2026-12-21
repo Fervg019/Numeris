@@ -5,7 +5,7 @@ Each question in the Cambridge booklets is compiled into one or more SVG
 position and size, every figure keeps its exact vector paths.  The result is a
 crisp, theme-able, selectable question sheet with no OCR guesswork.
 
-Output: outputs/axiom-web/data/bank/<slug>.json
+Output: data/raw-bank/<slug>.json
 """
 
 import json
@@ -18,9 +18,9 @@ import pymupdf
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # The archive and output directory can be overridden.
-BASE = os.environ.get("AXIOM_P1_SOURCE", r"C:\Users\DELL\Desktop\Olevel\Olevel Math\Topicals\WORKSHEETS-20260619T144833Z-3-001\WORKSHEETS\O level P1")
+BASE = os.environ.get("NUMERIS_P1_SOURCE", r"C:\Users\DELL\Desktop\Olevel\Olevel Math\Topicals\WORKSHEETS-20260619T144833Z-3-001\WORKSHEETS\O level P1")
 OUT = os.environ.get(
-    "AXIOM_P1_OUT", os.path.normpath(os.path.join(HERE, "..", "data", "bank"))
+    "NUMERIS_P1_OUT", os.path.normpath(os.path.join(HERE, "..", "data", "raw-bank"))
 )
 
 # Cambria Math keeps its matrix and vector brackets in the private use area,
@@ -684,8 +684,17 @@ TITLES = {
 }
 
 
+SLUG_FIX = {
+    "arithmatics": "arithmetic",
+    "circule": "circle-theorems",
+    "probablity": "probability",
+    "coordinate-geometery": "coordinate-geometry",
+}
+
+
 def slugify(name):
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    return SLUG_FIX.get(slug, slug)
 
 
 def block_crops(doc, blk):
@@ -714,6 +723,42 @@ def block_crops(doc, blk):
             segs.append(
                 crop(page, pymupdf.Rect(16, top, page.rect.width - 16, bottom))
             )
+    return segs
+
+
+def scheme_png(page, top, bottom):
+    """Grayscale PNG of one printed scheme block, trimmed to its rows."""
+    import base64
+
+    x1 = min(page.rect.width - 16, 575.0)
+    box = pymupdf.Rect(44.0, top, x1, bottom)
+    pix = page.get_pixmap(clip=box, dpi=120, colorspace=pymupdf.csGRAY)
+    return "data:image/png;base64," + base64.b64encode(pix.tobytes("png")).decode()
+
+
+def scheme_crops(doc, blk):
+    """One exact crop per page of a printed scheme block.
+
+    Paper 1 schemes are MathType tables where fractions, powers and symbols sit
+    on stacked baselines.  The printed block is copied as an image so the key
+    is exactly what the archive prints, with no transcription loss.
+    """
+    per_page = {}
+    for pi, y in blk.get("ys") or []:
+        per_page[pi] = max(per_page.get(pi, 0.0), y)
+    segs = []
+    pi0 = blk["pi"]
+    end = blk.get("end")
+    last = end[0] if end else pi0
+    for pi in range(pi0, last + 1):
+        page = doc[pi]
+        top = max(blk["y"] - 12, 12) if pi == pi0 else 12
+        bottom = per_page.get(pi, 0.0) + 14
+        if end and pi == last:
+            bottom = min(bottom, end[1] - 8)
+        bottom = min(bottom, page.rect.height - 24)
+        if bottom - top > 16:
+            segs.append(scheme_png(page, top, bottom))
     return segs
 
 
@@ -754,34 +799,29 @@ def build(name):
     for i, q in enumerate(qs):
         blk = scheme[i] if i < len(scheme) else None
         answers = blk["rows"] if blk else []
-        if any(a.get("glyph") for a in answers):
-            segs = block_crops(mdoc, blk)
-            if segs:
-                q["answers"] = [
-                    {
-                        "part": None,
-                        "answer": "",
-                        "notes": "",
-                        "marks": None,
-                        "image": seg,
-                    }
-                    for seg in segs
-                ]
-                total = sum(a["marks"] or 0 for a in answers)
-                if q["marks"] == 0 and total:
-                    q["marks"] = total
-                continue
-        for a in answers:
-            a.pop("glyph", None)
-        # the booklet's printed [n] is the authority; keep the per-part split
-        # only when the scheme's own column adds up to it
         total = sum(a["marks"] or 0 for a in answers)
+        if q["marks"] == 0 and not total:
+            # a few schemes print the part marks in the notes column as '2 *'
+            total = sum(
+                int(m.group(1))
+                for a in answers
+                for field in (a.get("notes") or "", a.get("answer") or "")
+                for m in [re.match(r"^(\d{1,2})\s*\*(?:\s|$)", field.strip())]
+                if m
+            )
         if q["marks"] == 0 and total:
             q["marks"] = total
-        elif total != q["marks"]:
-            for a in answers:
-                a["marks"] = None
-        q["answers"] = tidy(answers)
+        segs = scheme_crops(mdoc, blk) if blk else []
+        q["answers"] = [
+            {
+                "part": None,
+                "answer": "",
+                "notes": "",
+                "marks": None,
+                "image": seg,
+            }
+            for seg in segs
+        ]
     return {"slug": slugify(name), "folder": name, "title": TITLES.get(name, name), "questions": qs}
 
 

@@ -21,7 +21,6 @@ export type Paper = 1 | 2;
 
 export type Chapter = {
   slug: string;
-  folder: string;
   title: string;
   index: number;
   blurb: string;
@@ -34,41 +33,33 @@ const DIRS: Record<Paper, string> = {
   2: path.join(process.cwd(), "data", "bank-p2"),
 };
 
-const BLURBS: Record<string, string> = {
-  "arithmatics": "Fractions, decimals, order of operations, estimation and the arithmetic Paper 1 expects you to do without a calculator.",
-  "circule": "Angle at the centre, angles in the same segment, cyclic quadrilaterals, tangents and the alternate segment theorem.",
-  "congruent": "The four congruence tests and the formal language of a proof.",
-  "coordinate-geometry": "Gradients, midpoints, lengths and the equation of a straight line.",
-  "factorisation": "Common factors, quadratics, the difference of two squares and algebraic fractions.",
-  "function": "Function notation, composite and inverse functions, and the graphs that go with them.",
-  "graphical-solution": "Solving equations by drawing a line on a grid and reading off the intersection.",
-  "graphs-of-functions": "Plotting and recognising quadratic, cubic and reciprocal curves.",
-  "hcf-lcm": "Prime factorisation, highest common factor, lowest common multiple and word problems built on them.",
-  "indices": "The laws of indices, negative and fractional powers, and numbers written as powers.",
-  "kinematics": "Distance–time and speed–time graphs, acceleration, and travel problems.",
-  "limits-of-accuracy": "Upper and lower bounds, rounding error, and the effect of rounding on a calculation.",
-  "locus": "Constructions and loci: perpendicular bisectors, angle bisectors, circles and shaded regions.",
-  "matrices": "Matrix arithmetic, determinants, inverses and matrix transformations.",
-  "mensuration": "Perimeter, area, surface area and volume of plane and solid figures.",
-  "number-sequences": "Patterns, nth terms, and sequences built from tables or equations.",
-  "percentages": "Percentage change, reverse percentages, profit, loss, interest and compound growth.",
-  "polygons": "Angle sums, regular polygons, interior and exterior angles.",
-  "probablity": "Tree diagrams, mutually exclusive events and probability without replacement.",
-  "proportional": "Direct and inverse proportion, rates, best buys and currency.",
-  "quadratic-equation": "Factorising, completing the square, the formula and the discriminant.",
-  "ratios": "Sharing in a ratio, combining ratios, and map scales.",
-  "sets": "Set notation, Venn diagrams, shading regions and counting elements.",
-  "shading-inequalities": "Regions defined by linear inequalities, and identifying a region from its inequalities.",
-  "significant-figures": "Rounding, estimating with one-significant-figure values, and checking an answer is sensible.",
-  "similarity": "Similar triangles, scale factors, and the effect on areas and volumes.",
-  "simultaneous-equation": "Elimination, substitution and solving a pair of equations by graph.",
-  "standard-form": "A × 10ⁿ notation, calculations in standard form, and normal decimal answers.",
-  "statistics": "Mean, median, mode, range, frequency tables, histograms and cumulative frequency.",
-  "symmetry": "Lines of symmetry, rotational symmetry and the quadrilateral hierarchy.",
-  "time": "Timetables, time differences, and the 12- and 24-hour clock.",
-  "transformation": "Translation, reflection, rotation, enlargement and combined transformations.",
-  "trigonometry": "Right-angled triangles, bearings, and the sine and cosine rules.",
-  "vectors": "Vector notation, addition, scalar multiples and position vectors.",
+const CHAPTER_ORDER: Record<Paper, string[]> = {
+  1: [
+    "number",
+    "powers-standard-form-accuracy",
+    "algebra",
+    "coordinate-geometry",
+    "geometry",
+    "trigonometry",
+    "mensuration",
+    "transformations-and-vectors",
+    "kinematics",
+    "sets",
+    "probability",
+    "statistics",
+  ],
+  2: [
+    "p2-number",
+    "p2-algebra",
+    "p2-geometry",
+    "p2-trigonometry",
+    "p2-mensuration",
+    "p2-transformations-and-vectors",
+    "p2-kinematics",
+    "p2-sets",
+    "p2-probability",
+    "p2-statistics",
+  ],
 };
 
 const cache: Partial<Record<Paper, Chapter[]>> = {};
@@ -86,24 +77,28 @@ export function chaptersOf(paper: Paper): Chapter[] {
   const chapters = files.map((file) => {
     const raw = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as {
       slug: string;
-      folder: string;
       title: string;
       blurb?: string;
       questions: Question[];
     };
     return {
       slug: raw.slug,
-      folder: raw.folder,
       title: raw.title,
       index: 0,
-      blurb: raw.blurb || BLURBS[raw.slug] || "",
+      blurb: raw.blurb || "",
       paper,
       questions: raw.questions,
     } as Chapter;
   });
 
+  const order = CHAPTER_ORDER[paper];
   chapters
-    .sort((a, b) => a.folder.localeCompare(b.folder, "en", { numeric: true }))
+    .sort((a, b) => {
+      const ai = order.indexOf(a.slug);
+      const bi = order.indexOf(b.slug);
+      if (ai !== bi) return (ai < 0 ? order.length : ai) - (bi < 0 ? order.length : bi);
+      return a.title.localeCompare(b.title, "en", { numeric: true });
+    })
     .forEach((c, i) => {
       c.index = i + 1;
     });

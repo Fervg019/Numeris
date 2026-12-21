@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .next/
 dist/
 build/
@@ -6,3 +6,13 @@ out/
 .env
 .env.local
 *.log
+*.tsbuildinfo
+__pycache__/
+build_err.txt
+build_out.txt
+/freebuff-sites-build/
+/freebuff-static/
+/.open-next/
+/.wrangler/
+/data/raw-bank/
+/data/raw-bank-p2/

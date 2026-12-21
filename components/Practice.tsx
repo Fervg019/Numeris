@@ -1,15 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState, type CSSProperties } from "react";
+import { allocation, type Answer, type KeyFile } from "@/lib/key";
 import { progressFor, setRevealed, toggleDone, unlockAt, useProgress } from "@/lib/progress";
-
-type Answer = {
-  part: string | null;
-  answer: string;
-  notes: string;
-  marks: number | null;
-  image?: string;
-};
 
 export function Practice({
   chapter,
@@ -20,13 +14,16 @@ export function Practice({
   next,
 }: {
   chapter: { slug: string; title: string; index: number; paper: 1 | 2 };
-  question: { n: string; marks: number; svg: string[]; answers: Answer[] };
+  question: { n: string; marks: number; svg: string[] };
   index: number;
   total: number;
   prev: string | null;
   next: string | null;
 }) {
   const store = useProgress();
+  const [key, setKey] = useState<KeyFile | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [zoom, setZoom] = useState(1);
 
   const p = progressFor(store, chapter.slug);
   const done = p.done.length;
@@ -34,22 +31,52 @@ export function Practice({
   const unlocked = done >= gate;
   const isDone = p.done.includes(question.n);
   const revealed = unlocked && p.revealed.includes(question.n);
+  const progressPct = total ? ((index + 1) / total) * 100 : 0;
+
+  useEffect(() => {
+    setZoom(window.innerWidth <= 760 ? 1.5 : 1);
+  }, [question.n]);
+
+  useEffect(() => {
+    if (!revealed || key !== null) return;
+    let live = true;
+    fetch(`/answers/${chapter.slug}.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error("missing key");
+        return res.json() as Promise<KeyFile>;
+      })
+      .then((file) => {
+        if (live) setKey(file);
+      })
+      .catch(() => {
+        if (live) setFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [revealed, key, chapter.slug]);
+
+  const answers: Answer[] | null = key ? (key.rows[question.n] ?? []) : null;
+  const explanation = key?.explanations[question.n];
+  const alloc = answers ? allocation(answers) : [];
 
   return (
     <div className="shell practice">
+      <h1 className="sr-only">
+        {chapter.title}: Question {question.n}
+      </h1>
       <div className="practice-top">
         <div className="meta">
           <Link href={`/chapter/${chapter.slug}`} className="back">
             ← {chapter.title}
           </Link>
           <span className="sep" />
-          <span>
+          <span className="meta-count">
             Paper {chapter.paper} · Question {index + 1} of {total}
+            <span className="meta-marks"> · {question.marks} marks</span>
           </span>
           <div className="pbar" aria-hidden>
-            {Array.from({ length: total }, (_, i) => (
-              <i key={i} className={i === index ? "now" : ""} />
-            ))}
+            <i style={{ width: `${progressPct}%` }} />
           </div>
         </div>
       </div>
@@ -69,11 +96,41 @@ export function Practice({
         </div>
 
         <div className="sheet-main">
+          <div className="sheet-tools">
+            <span className="label">
+              {zoom > 1 ? "Scroll to see all" : "Question sheet"}
+            </span>
+            <div className="zoom" role="group" aria-label="Zoom the question sheet">
+              <button
+                type="button"
+                onClick={() =>
+                  setZoom((z) => Math.max(1, Math.round((z - 0.25) * 100) / 100))
+                }
+                disabled={zoom <= 1}
+                aria-label="Zoom out"
+              >
+                −
+              </button>
+              <span aria-live="polite">{Math.round(zoom * 100)}%</span>
+              <button
+                type="button"
+                onClick={() =>
+                  setZoom((z) => Math.min(2, Math.round((z + 0.25) * 100) / 100))
+                }
+                disabled={zoom >= 2}
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
           <div className="q-sheets">
             {question.svg.map((svg, i) => (
               <div
                 key={i}
                 className="q-sheet"
+                style={{ "--zoom": zoom } as CSSProperties}
                 dangerouslySetInnerHTML={{ __html: svg }}
               />
             ))}
@@ -85,10 +142,9 @@ export function Practice({
                 <Lock />
               </span>
               <div className="lock-copy">
-                <b>Mark scheme locked</b>
+                <b>Answer key locked</b>
                 <span>
-                  The answer key for this chapter opens after {gate} completed
-                  questions.
+                  Opens after {gate} completed questions in this chapter.
                 </span>
               </div>
               <span className="meter">
@@ -104,7 +160,7 @@ export function Practice({
               </span>
               <div className="lock-copy">
                 <b>Answer key open</b>
-                <span>Check it only after a full attempt on paper.</span>
+                <span>Try it on paper, then check your working.</span>
               </div>
               <button
                 className="btn small"
@@ -118,7 +174,7 @@ export function Practice({
           {revealed && (
             <div className="answer-block">
               <div className="answer-head">
-                <span>Answer & mark scheme</span>
+                <span>Answer and working</span>
                 <button
                   onClick={() => setRevealed(chapter.slug, question.n, false)}
                 >
@@ -126,32 +182,40 @@ export function Practice({
                 </button>
               </div>
               <div className="answer-body">
-                {question.answers.length === 0 && (
-                  <p className="scheme">
-                    No scheme row was transcribed for this question in the
-                    archive.
+                {explanation && (
+                  <div className="why-box">
+                    <b>How to get the marks</b>
+                    <p>{explanation}</p>
+                  </div>
+                )}
+                {alloc.length > 1 && (
+                  <p className="alloc">
+                    <b>Mark allocation</b>
+                    {alloc.map((g) => `${g.part} ${g.marks}`).join(" · ")}
                   </p>
                 )}
-                {question.answers.map((a, i) => (
+                {failed && (
+                  <p className="scheme">
+                    The answer key could not be loaded. Check your connection
+                    and reload the page.
+                  </p>
+                )}
+                {!failed && answers === null && (
+                  <p className="scheme">Loading answer key…</p>
+                )}
+                {answers !== null && answers.length === 0 && !explanation && (
+                  <p className="scheme">
+                    No mark scheme was found for this question in the archive.
+                  </p>
+                )}
+                {(answers ?? []).map((a, i) => (
                   <div className="answer-row" key={i}>
-                    {(a.part || a.answer || a.marks != null) && (
+                    {(a.answer || a.marks != null) && (
                       <div className="answer-line">
                         <span className="lbl">{a.part ?? "·"}</span>
-                        {(a.answer || !a.image) && (
-                          <span className="val">{a.answer || "—"}</span>
-                        )}
+                        <span className="val">{a.answer || "—"}</span>
                         {a.marks != null && <span className="amk">[{a.marks}]</span>}
                       </div>
-                    )}
-                    {a.image && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        className="scheme-img"
-                        src={a.image}
-                        alt={`Mark scheme image${a.part ? ` for part ${a.part}` : ""}`}
-                        loading="lazy"
-                        decoding="async"
-                      />
                     )}
                     {a.notes && (
                       <details className="why">
@@ -172,7 +236,7 @@ export function Practice({
               aria-pressed={isDone}
             >
               <span className="box">{isDone ? "✓" : ""}</span>
-              {isDone ? "Marked as done" : "I have done this question"}
+              {isDone ? "Marked as done" : "Mark as done"}
             </button>
 
             <div className="practice-nav">
@@ -189,7 +253,7 @@ export function Practice({
                 </Link>
               ) : (
                 <Link className="btn" href={`/chapter/${chapter.slug}`}>
-                  Finish the chapter
+                  Back to chapter
                 </Link>
               )}
             </div>
@@ -202,7 +266,7 @@ export function Practice({
 
 function Lock() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
       <rect x="4" y="10" width="16" height="11" rx="2" />
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
     </svg>
@@ -211,7 +275,7 @@ function Lock() {
 
 function Key() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
       <circle cx="8" cy="8" r="4" />
       <path d="M11 11l8 8M16 16l2-2M19 19l2-2" strokeLinecap="round" />
     </svg>

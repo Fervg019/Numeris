@@ -1,5 +1,3 @@
-﻿export const instant = false;
-
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allChapters, getChapter } from "@/lib/bank";
@@ -19,8 +17,8 @@ export async function generateMetadata({
   const chapter = getChapter(slug);
   return {
     title: chapter
-      ? `Answer key · ${chapter.title} · axiom 4024`
-      : "Answer key · axiom 4024",
+      ? `Answer key · ${chapter.title} · numeris 4024`
+      : "Answer key · numeris 4024",
   };
 }
 
@@ -35,7 +33,7 @@ export default async function AnswersPage({
 
   return (
     <>
-      <Head />
+      <Head active="bank" />
       <main>
         <AnswersView
           chapter={{
@@ -46,7 +44,6 @@ export default async function AnswersPage({
             questions: chapter.questions.map((q) => ({
               n: q.n,
               marks: q.marks,
-              answers: q.answers,
             })),
           }}
         />
@@ -55,4 +52,3 @@ export default async function AnswersPage({
     </>
   );
 }
-

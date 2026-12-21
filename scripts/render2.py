@@ -5,6 +5,8 @@ number is a lone numeral in the left margin, printed in mixed faces (Times bold,
 Kodchiang, Arial, Kokila).  Numbers are sequential within a compilation, so the
 starts are recovered as the longest 1,2,3,... chain in reading order rather than
 by font, which keeps axis labels and matrix entries out.
+
+Output: data/raw-bank-p2/<slug>.json
 """
 
 import json
@@ -20,9 +22,9 @@ import parse7
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # The archive and output directory can be overridden.
-BASE = os.environ.get("AXIOM_P2_SOURCE", r"C:\Users\DELL\Desktop\Olevel\Olevel Math\Topicals\WORKSHEETS-20260619T144833Z-3-001\WORKSHEETS\O level P2\Final Topicals")
+BASE = os.environ.get("NUMERIS_P2_SOURCE", r"C:\Users\DELL\Desktop\Olevel\Olevel Math\Topicals\WORKSHEETS-20260619T144833Z-3-001\WORKSHEETS\O level P2\Final Topicals")
 OUT = os.environ.get(
-    "AXIOM_P2_OUT", os.path.normpath(os.path.join(HERE, "..", "data", "bank-p2"))
+    "NUMERIS_P2_OUT", os.path.normpath(os.path.join(HERE, "..", "data", "raw-bank-p2"))
 )
 
 X0, X1 = 22.0, 590.0
@@ -1120,6 +1122,16 @@ def build(name):
             for r in q["answers"]:
                 r.pop("glyph", None)
             if q["answers"]:
+                # a parsed scheme whose marks do not add up to the printed sheet
+                # is not trusted: show the exact printed block instead
+                total = sum(r.get("marks") or 0 for r in q["answers"])
+                if q["marks"] > 0 and total != q["marks"]:
+                    segs = block_crops(dm, blk)
+                    if segs:
+                        q["answers"] = [
+                            {"part": None, "answer": "", "notes": "", "marks": None, "image": seg}
+                            for seg in segs
+                        ]
                 continue
             # the text layer held nothing usable: crop the printed block instead
             page = dm[blk["pi"]]

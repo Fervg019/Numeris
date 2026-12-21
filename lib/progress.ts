@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 export type ChapterProgress = { done: string[]; revealed: string[] };
 export type Store = Record<string, ChapterProgress>;
 
-const KEY = "axiom.olevel.v1";
+const KEY = "numeris.olevel.v1";
 export const UNLOCK_AT = 5;
 
 /** Chapters with fewer questions than the gate open at their own total. */

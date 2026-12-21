@@ -1,5 +1,3 @@
-﻿export const instant = false;
-
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allChapters, getQuestion } from "@/lib/bank";
@@ -21,8 +19,8 @@ export async function generateMetadata({
   const found = getQuestion(slug, n);
   return {
     title: found
-      ? `${found.chapter.title} · Question ${found.question.n} · axiom 4024`
-      : "Question · axiom 4024",
+      ? `${found.chapter.title} · Question ${found.question.n} · numeris 4024`
+      : "Question · numeris 4024",
   };
 }
 
@@ -37,7 +35,7 @@ export default async function PracticePage({
 
   return (
     <>
-      <Head />
+      <Head active="bank" />
       <main>
         <Practice
           chapter={{
@@ -50,7 +48,6 @@ export default async function PracticePage({
             n: found.question.n,
             marks: found.question.marks,
             svg: found.question.svg,
-            answers: found.question.answers,
           }}
           index={found.index}
           total={found.chapter.questions.length}
@@ -62,4 +59,3 @@ export default async function PracticePage({
     </>
   );
 }
-

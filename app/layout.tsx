@@ -25,16 +25,16 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "axiom · O Level Mathematics 4024",
+  title: "numeris · O Level Mathematics 4024",
   description:
     "Cambridge O Level Mathematics 4024 topical question bank: Paper 1 and Paper 2 topics set as vector exam sheets, with the official mark scheme held back until the work is done.",
-  applicationName: "axiom",
+  applicationName: "numeris",
   openGraph: {
-    title: "axiom · O Level Mathematics 4024",
+    title: "numeris · O Level Mathematics 4024",
     description:
       "Paper 1 and Paper 2 topics as vector exam sheets, with the mark scheme held back until the work is done.",
     type: "website",
-    siteName: "axiom",
+    siteName: "numeris",
   },
 };
 
@@ -42,7 +42,7 @@ export const viewport: Viewport = {
   themeColor: "#f4efe4",
 };
 
-const themeBoot = `try{var l=localStorage.getItem('axiom.level');if(l)document.documentElement.dataset.theme=l;}catch(e){}`;
+const themeBoot = `try{var l=localStorage.getItem('numeris.level');if(l)document.documentElement.dataset.theme=l;}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

@@ -1,17 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { allocation, type KeyFile } from "@/lib/key";
 import { progressFor, unlockAt, useProgress } from "@/lib/progress";
 
-type Answer = {
-  part: string | null;
-  answer: string;
-  notes: string;
-  marks: number | null;
-  image?: string;
-};
-
-type Q = { n: string; marks: number; answers: Answer[] };
+type Q = { n: string; marks: number };
 
 export function AnswersView({
   chapter,
@@ -25,12 +19,32 @@ export function AnswersView({
   };
 }) {
   const store = useProgress();
+  const [key, setKey] = useState<KeyFile | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const p = progressFor(store, chapter.slug);
   const done = p.done.length;
   const gate = unlockAt(chapter.questions.length);
   const unlocked = done >= gate;
-  const schemeRows = chapter.questions.reduce((s, q) => s + q.answers.length, 0);
+
+  useEffect(() => {
+    if (!unlocked || key !== null) return;
+    let live = true;
+    fetch(`/answers/${chapter.slug}.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error("missing key");
+        return res.json() as Promise<KeyFile>;
+      })
+      .then((file) => {
+        if (live) setKey(file);
+      })
+      .catch(() => {
+        if (live) setFailed(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [unlocked, key, chapter.slug]);
 
   if (!unlocked) {
     return (
@@ -40,9 +54,12 @@ export function AnswersView({
           Still <em>locked</em>.
         </h1>
         <p className="lede">
-          You have marked {done} of {gate} questions done in this chapter. The key
-          opens once {gate === 1 ? "the first is" : `the ${ordinal(gate)} is`}{" "}
-          finished — enough work that checking it means something.
+          You have marked {done} of {gate} questions as done in this chapter.
+          The answer key opens once{" "}
+          {gate === 1
+            ? "the first question is marked done"
+            : `${gate} questions are marked done`}
+          .
         </p>
         <div className="lock-meter">
           {Array.from({ length: gate }, (_, i) => (
@@ -62,8 +79,12 @@ export function AnswersView({
     <>
       <header className="shell chapter-head">
         <div className="kicker">
+          <Link href={`/chapter/${chapter.slug}`} className="kicker-link">
+            ← Back to chapter
+          </Link>
           <span className="mono faint">
-            Answer key · Paper {chapter.paper} · Chapter {String(chapter.index).padStart(2, "0")}
+            Answer key · Paper {chapter.paper} · Chapter{" "}
+            {String(chapter.index).padStart(2, "0")}
           </span>
         </div>
         <div className="chapter-title">
@@ -71,71 +92,86 @@ export function AnswersView({
           <div className="chapter-count">
             <b>{chapter.questions.length}</b>
             <span>questions</span>
-            <b>{schemeRows}</b>
-            <span>scheme rows</span>
           </div>
         </div>
         <p className="sub">
-          Answers as printed in the archive’s mark scheme. Open a note to see how
-          the mark is earned.
+          Worked solutions that show how each mark is earned.
         </p>
       </header>
 
       <section className="shell key-list">
-        {chapter.questions.map((q, i) => (
-          <article className="key-row" key={q.n}>
-            <div className="key-no">
-              <b>{String(i + 1).padStart(2, "0")}</b>
-              <span>{q.marks > 0 ? `${q.marks} marks` : "marks n/a"}</span>
-            </div>
-            <div className="key-body">
-              <div className="key-head">
-                <Link href={`/practice/${chapter.slug}/${q.n}`}>
-                  Question {q.n} →
-                </Link>
-              </div>
-              {q.answers.length === 0 && (
-                <p className="scheme">No scheme row was transcribed for this question.</p>
-              )}
-              {q.answers.map((a, j) => (
-                <div className="key-answer" key={j}>
-                  {(a.part || a.answer || a.marks != null) && (
-                    <>
-                      <span className="lbl">{a.part ?? "·"}</span>
-                      {(a.answer || !a.image) && (
-                        <span className="val">{a.answer || "—"}</span>
+        {failed && (
+          <p className="scheme">
+            The answer key could not be loaded. Check your connection and reload
+            the page.
+          </p>
+        )}
+        {!failed && key === null && (
+          <p className="scheme">Loading the answer key…</p>
+        )}
+        {key !== null &&
+          chapter.questions.map((q, i) => {
+            const answers = key.rows[q.n] ?? [];
+            const explanation = key.explanations[q.n];
+            const alloc = allocation(answers);
+            return (
+              <details className="key-row" key={q.n} id={`q-${q.n}`}>
+                <summary className="key-summary">
+                  <span className="key-no">
+                    <b>{String(i + 1).padStart(2, "0")}</b>
+                    <span>{q.marks > 0 ? `${q.marks} marks` : "marks n/a"}</span>
+                  </span>
+                  <span className="key-title">Question {q.n}</span>
+                  <span className="key-toggle">
+                    <span className="when-closed">Show answer</span>
+                    <span className="when-open">Hide answer</span>
+                  </span>
+                </summary>
+                <div className="key-body">
+                  <div className="key-head">
+                    <Link href={`/practice/${chapter.slug}/${q.n}`}>
+                      Open question {q.n} →
+                    </Link>
+                  </div>
+                  {explanation && (
+                    <div className="why-box">
+                      <b>How to get the marks</b>
+                      <p>{explanation}</p>
+                    </div>
+                  )}
+                  {alloc.length > 1 && (
+                    <p className="alloc">
+                      <b>Mark allocation</b>
+                      {alloc.map((g) => `${g.part} ${g.marks}`).join(" · ")}
+                    </p>
+                  )}
+                  {answers.length === 0 && !explanation && (
+                    <p className="scheme">
+                      No mark scheme was found for this question in the archive.
+                    </p>
+                  )}
+                  {answers.map((a, j) => (
+                    <div className="key-answer" key={j}>
+                      {(a.answer || a.marks != null) && (
+                        <>
+                          <span className="lbl">{a.part ?? "·"}</span>
+                          <span className="val">{a.answer || "—"}</span>
+                          {a.marks != null && <span className="amk">[{a.marks}]</span>}
+                        </>
                       )}
-                      {a.marks != null && <span className="amk">[{a.marks}]</span>}
-                    </>
-                  )}
-                  {a.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      className="scheme-img"
-                      src={a.image}
-                      alt={`Mark scheme image${a.part ? ` for part ${a.part}` : ""}`}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  {a.notes && (
-                    <details className="why">
-                      <summary>Explanation</summary>
-                      <p>{a.notes}</p>
-                    </details>
-                  )}
+                      {a.notes && (
+                        <details className="why">
+                          <summary>Explanation</summary>
+                          <p>{a.notes}</p>
+                        </details>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </article>
-        ))}
+              </details>
+            );
+          })}
       </section>
     </>
   );
-}
-
-function ordinal(n: number) {
-  const s = ["th", "st", "nd", "rd"];
-  const v = n % 100;
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }

@@ -1,5 +1,3 @@
-﻿export const instant = false;
-
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { allChapters, chapterMarks, getChapter } from "@/lib/bank";
@@ -17,9 +15,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const chapter = getChapter(slug);
-  if (!chapter) return { title: "Chapter not found · axiom 4024" };
+  if (!chapter) return { title: "Chapter not found · numeris 4024" };
   return {
-    title: `${chapter.title} · Paper ${chapter.paper} · axiom 4024`,
+    title: `${chapter.title} · Paper ${chapter.paper} · numeris 4024`,
     description: chapter.blurb || undefined,
   };
 }
@@ -35,13 +33,12 @@ export default async function ChapterPage({
 
   return (
     <>
-      <Head />
+      <Head active="bank" />
       <main>
         <ChapterView
           chapter={{
             slug: chapter.slug,
             title: chapter.title,
-            folder: chapter.folder,
             index: chapter.index,
             paper: chapter.paper,
             blurb: chapter.blurb,
@@ -49,8 +46,6 @@ export default async function ChapterPage({
             questions: chapter.questions.map((q) => ({
               n: q.n,
               marks: q.marks,
-              text: q.text,
-              scheme: q.answers.length > 0,
             })),
           }}
         />

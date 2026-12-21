@@ -2,8 +2,8 @@
 import os, json, re, sys
 
 ROOT = os.environ.get(
-    "AXIOM_P2_OUT",
-    os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "bank-p2")),
+    "NUMERIS_P2_OUT",
+    os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "raw-bank-p2")),
 )
 
 for f in sorted(os.listdir(ROOT)):
