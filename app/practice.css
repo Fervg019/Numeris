@@ -143,12 +143,16 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
 }
 
 .pm-tile:hover {
   border-color: var(--ink);
   background: var(--accent-soft);
+}
+
+.pm-tile:active {
+  transform: scale(0.94);
 }
 
 .pm-tile.is-got {
@@ -285,7 +289,7 @@
   border-left: 3px solid var(--accent);
   border-radius: 0 var(--r) var(--r) 0;
   background: color-mix(in srgb, var(--accent-soft) 55%, var(--sheet));
-  animation: pm-fade-in 180ms ease-out;
+  animation: pm-rise 200ms var(--ease-out) both;
 }
 
 .pm-hint-head {
@@ -345,7 +349,7 @@
 
 .pm-answer {
   margin-top: 18px;
-  animation: pm-fade-in 180ms ease-out;
+  animation: pm-rise 200ms var(--ease-out) both;
 }
 
 .pm-answer .answer-body {
@@ -386,7 +390,7 @@
   border: 1px solid var(--line-soft);
   border-radius: var(--r);
   background: color-mix(in srgb, var(--bg) 30%, var(--sheet));
-  animation: pm-fade-in 180ms ease-out;
+  animation: pm-rise 200ms var(--ease-out) both;
 }
 
 .pm-step-label {
@@ -486,6 +490,7 @@
 .pm-saved {
   font-size: 13px;
   color: var(--muted);
+  animation: pm-fade-in 160ms ease-out both;
 }
 
 .pm-choices {
@@ -508,12 +513,20 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
 }
 
 .pm-choice:hover {
   background: var(--sheet);
   border-color: var(--ink);
+}
+
+.pm-choice:active {
+  transform: scale(0.96);
+}
+
+.pm-choice.is-on {
+  animation: pm-pop 180ms var(--ease-out);
 }
 
 .pm-choice-got.is-on,
@@ -545,6 +558,7 @@
   gap: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line-soft);
+  animation: pm-rise 240ms var(--ease-out) both;
 }
 
 .pm-finish-title {
@@ -594,11 +608,16 @@
 }
 
 .pm-dialog[open] {
-  animation: pm-fade-in 150ms ease-out;
+  animation: nx-dialog-in 160ms var(--ease-out) both;
+}
+
+.pm-report[open] {
+  animation: nx-dialog-in 160ms var(--ease-out) both;
 }
 
 .pm-dialog::backdrop {
   background: rgba(26, 24, 19, 0.45);
+  animation: nx-fade 180ms ease-out both;
 }
 
 .pm-dialog-body {
@@ -663,11 +682,26 @@
   border-radius: 0;
 }
 
+.pm-drawer[open] {
+  animation: nx-drawer-in 240ms var(--ease-out) both;
+}
+
 .pm-drawer .pm-dialog-body {
   padding: 22px;
 }
 
 /* ---------- motion ---------- */
+
+@keyframes pm-rise {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pm-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.07); }
+  100% { transform: scale(1); }
+}
 
 @keyframes pm-fade-in {
   from {
@@ -817,7 +851,13 @@
   .pm-hint,
   .pm-answer,
   .pm-step,
-  .pm-dialog[open] {
+  .pm-saved,
+  .pm-finish,
+  .pm-choice.is-on,
+  .pm-dialog[open],
+  .pm-drawer[open],
+  .pm-report[open],
+  .pm-dialog::backdrop {
     animation: none;
   }
 

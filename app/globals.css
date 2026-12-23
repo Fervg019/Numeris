@@ -7,6 +7,8 @@
   --r: 3px;
   --shell: 1180px;
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
 }
 
 /* ---------- O Level: paper, ink and a green fountain pen ---------- */
@@ -199,9 +201,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   border: 1px solid var(--line);
   border-radius: var(--r);
   white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
 .head-cta:hover { background: var(--accent-soft); border-color: var(--accent); }
+.head-cta:active { transform: scale(0.98); }
 
 @media (max-width: 940px) {
   .head-in { flex-wrap: wrap; height: auto; min-height: 62px; padding-top: 8px; padding-bottom: 2px; gap: 0 14px; }
@@ -236,7 +239,25 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   letter-spacing: -0.038em;
   margin: 0;
 }
-.display em { font-style: italic; color: var(--accent); }
+.display em {
+  font-style: italic;
+  color: var(--accent);
+  position: relative;
+  display: inline-block;
+}
+.display em::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: -0.04em;
+  bottom: 0.03em;
+  height: 0.075em;
+  border-radius: 99px;
+  background: var(--second);
+  opacity: 0.8;
+  transform-origin: 0 50%;
+  animation: nx-underline 360ms var(--ease-out) 180ms both;
+}
 .display.small { font-size: clamp(40px, 5.4vw, 64px); }
 
 h2.sect {
@@ -265,9 +286,10 @@ h2.sect {
   letter-spacing: 0.01em;
   white-space: nowrap;
   cursor: pointer;
-  transition: filter 0.15s, background 0.15s, border-color 0.15s;
+  transition: filter 0.15s, background 0.15s, border-color 0.15s, transform 0.1s;
 }
 .btn:hover { filter: brightness(1.07); }
+.btn:active { transform: scale(0.98); }
 .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
 .btn.ghost:hover { background: var(--sheet); border-color: var(--ink); }
 .btn.small { padding: 8px 14px; font-size: 12.5px; min-height: 40px; }
@@ -312,6 +334,7 @@ h2.sect {
   padding: 22px;
   border-radius: var(--r);
   box-shadow: var(--shadow);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
 }
 .paper-card h2 {
   font-family: var(--font-display);
@@ -1140,6 +1163,116 @@ details.why p { margin: 8px 0 0; font-size: 13px; color: var(--muted); line-heig
   .search-status { font-size: 13.5px; }
 }
 
+/* ---------- motion ---------- */
+
+@keyframes nx-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nx-enter {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nx-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nx-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes nx-underline {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes nx-dialog-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nx-drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+
+/* Lists cascade in, first eight only; the rest show together. */
+.home-copy > * {
+  animation: nx-rise 260ms var(--ease-out) both;
+}
+.home-copy > *:nth-child(2) { animation-delay: 60ms; }
+.home-copy > *:nth-child(3) { animation-delay: 120ms; }
+.home-copy > *:nth-child(4) { animation-delay: 180ms; }
+.home-copy > *:nth-child(5) { animation-delay: 240ms; }
+
+.steps .step,
+.home-grid .feature,
+.home-papers .paper-card {
+  animation: nx-rise 260ms var(--ease-out) both;
+}
+.steps .step:nth-child(2),
+.home-grid .feature:nth-child(2),
+.home-papers .paper-card:nth-child(2) { animation-delay: 60ms; }
+.steps .step:nth-child(3),
+.home-grid .feature:nth-child(3) { animation-delay: 120ms; }
+
+.qlist > .qitem,
+.ledger > .row {
+  animation: nx-rise 220ms var(--ease-out) both;
+}
+.qlist > .qitem:nth-child(2),
+.ledger > .row:nth-child(2) { animation-delay: 35ms; }
+.qlist > .qitem:nth-child(3),
+.ledger > .row:nth-child(3) { animation-delay: 70ms; }
+.qlist > .qitem:nth-child(4),
+.ledger > .row:nth-child(4) { animation-delay: 105ms; }
+.qlist > .qitem:nth-child(5),
+.ledger > .row:nth-child(5) { animation-delay: 140ms; }
+.qlist > .qitem:nth-child(6),
+.ledger > .row:nth-child(6) { animation-delay: 175ms; }
+.qlist > .qitem:nth-child(7),
+.ledger > .row:nth-child(7) { animation-delay: 210ms; }
+.qlist > .qitem:nth-child(8),
+.ledger > .row:nth-child(8) { animation-delay: 245ms; }
+.qlist > .qitem:nth-child(n + 9),
+.ledger > .row:nth-child(n + 9) {
+  animation: none;
+}
+
+/* Progress bars fill from the left on mount. */
+.stat-box .bar i,
+.state-bar i,
+.pbar i {
+  transform-origin: 0 50%;
+  animation: nx-bar 400ms var(--ease-out) both;
+  transition: width 400ms var(--ease-out);
+}
+
+/* The practice page eases in on each question move. */
+.practice {
+  animation: nx-enter 180ms var(--ease-out) both;
+}
+
+.done-toggle,
+.key-summary {
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+.done-toggle:active,
+.key-summary:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .paper-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 1px 0 rgba(60, 48, 24, 0.06), 0 22px 46px -26px rgba(60, 48, 24, 0.45);
+  }
+  .qitem:hover .qtitle { color: var(--accent); }
+  .row:hover .no { color: var(--second); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
 /* ---------- reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1147,8 +1280,10 @@ details.why p { margin: 8px 0 0; font-size: 13px; color: var(--muted); line-heig
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
