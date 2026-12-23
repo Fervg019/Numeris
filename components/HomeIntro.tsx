@@ -91,12 +91,12 @@ export function HomeIntro({ papers }: { papers: PaperSummary[] }) {
             [
               "02",
               "Work on paper",
-              "Read the sheet and write a full attempt. There are no hints or answer boxes. Tick the question off when you finish.",
+              "Read the sheet and write a full attempt. Open a hint if you get stuck, then reveal the answer one marking step at a time.",
             ],
             [
               "03",
               "Check your answers",
-              "Once 5 questions in a chapter are marked done, the answer key opens. Then reveal each answer and compare your method.",
+              "Mark yourself: Got it, Partly or Missed. A tick shows each question you got. The full chapter answer key opens once 5 questions are marked done.",
             ],
           ].map(([n, t, d]) => (
             <div key={n} className="step">
@@ -131,7 +131,7 @@ export function HomeIntro({ papers }: { papers: PaperSummary[] }) {
             <span className="mono accent">03</span>
             <h3>Progress saved</h3>
             <p>
-              Tick questions off as you go. Your progress stays in this browser,
+              Mark each question as you go. Your progress stays in this browser,
               so you can return to the same chapter later.
             </p>
           </article>

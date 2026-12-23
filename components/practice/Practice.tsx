@@ -15,8 +15,6 @@ import {
 import {
   buildSteps,
   hintFromKey,
-  rowHasContent,
-  type PracticeRow,
   type QuestionKeyFile,
 } from "@/lib/practice-key";
 import {
@@ -36,6 +34,7 @@ import {
   SelfMark,
   TickMark,
 } from "./pieces";
+import { SchemeBlock } from "./Scheme";
 
 export type PracticeQuestion = { n: string; marks: number; svg: string[] };
 export type MapQuestion = { id: string; n: string };
@@ -181,48 +180,6 @@ function QuestionMap({
         ))}
       </div>
       <MapLegend />
-    </div>
-  );
-}
-
-function SchemeBlock({ rows, questionN }: { rows: PracticeRow[]; questionN: string }) {
-  const shown = rows.filter(rowHasContent);
-  if (shown.length === 0) return null;
-  const imageCount = shown.filter((row) => row.image).length;
-
-  return (
-    <div className="pm-scheme">
-      {shown.map((row, i) => {
-        const answerText = (row.answer || "").trim();
-        const imageIndex = shown.slice(0, i + 1).filter((item) => item.image).length;
-        return (
-          <div className="pm-scheme-row" key={i}>
-            {(row.part || answerText || row.marks != null) && (
-              <div className="answer-line">
-                {row.part && <span className="lbl">{row.part}</span>}
-                {answerText && <span className="val">{row.answer}</span>}
-                {row.marks != null && (
-                  <span className="amk">
-                    [{row.marks} {row.marks === 1 ? "mark" : "marks"}]
-                  </span>
-                )}
-              </div>
-            )}
-            {row.notes && <p className="pm-note">{row.notes}</p>}
-            {row.image && (
-              // eslint-disable-next-line @next/next/no-img-element -- scheme crops are data URLs
-              <img
-                className="scheme-img"
-                src={row.image}
-                alt={`Mark scheme${row.part ? `, part ${row.part}` : ""} for question ${questionN}${
-                  imageCount > 1 ? `, image ${imageIndex}` : ""
-                }`}
-                loading="lazy"
-              />
-            )}
-          </div>
-        );
-      })}
     </div>
   );
 }

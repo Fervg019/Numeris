@@ -2,8 +2,9 @@
 
 A topical exam workbook for Cambridge O Level Mathematics 4024. Every question in
 the 2026 worksheet archive is printed as a vector exam sheet (the PDF's own glyphs
-and figures, not a scan), split by paper and grouped into broad topics.
-The official mark scheme stays locked until the chapter has earned it.
+and figures, not a scan), split by paper and grouped into 22 broad topics.
+Practice has hints, step-by-step answers and self-marking. The chapter answer key
+opens once 5 questions in the chapter are marked done.
 
 ## Run
 
@@ -50,61 +51,85 @@ Node 20.9+ is required by Next 16; this checkout has been built and run on Node 
 
 | Route | What it shows |
 | --- | --- |
-| `/` | Paper 1 ledger, totals, how-it-works |
-| `/?paper=2` | Paper 2 ledger |
+| `/` | Home page, how-it-works |
+| `/bank` | Chapter ledger (Paper 1) |
+| `/bank?paper=2` | Chapter ledger (Paper 2) |
+| `/search` | Search across all questions |
 | `/chapter/[slug]` | Question list, progress, answer-key state |
 | `/chapter/[slug]/answers` | Full key once unlocked |
-| `/practice/[slug]/[n]` | One question sheet and its scheme gate |
+| `/q/[id]` | Practice page: question sheet, hint, step-by-step answer, self-marking, question map |
+| `/practice/[slug]/[n]` | Old question link; sends the reader to `/q/[id]` |
 
-Both papers share one progress store. Unknown slugs and question numbers return
-404.
+Both papers share one progress store. Unknown slugs, ids and question numbers
+return 404.
 
-## The lock
+## Answers and progress
 
-`lib/progress.ts` holds the rule:
+On the practice page `/q/[id]`, any question's hint and answer can be opened
+without a gate. The answer loads from a small per-question file,
+`/answers/q/<id>.json`, only when the student presses Hint or Show answer, and
+the printed scheme images live in `/answers/img/` as separate files. The answer
+is not in the page HTML. The student then marks the question Got it, Partly or
+Missed.
+
+The full chapter answer key at `/chapter/[slug]/answers` uses the rule in
+`lib/progress.ts`:
 
 ```ts
 unlockAt(total) = max(1, min(5, total))
 ```
 
-A chapter's key opens when that many questions are marked done (a chapter with
-fewer than five opens at its own total). Once the key is open, individual answers
-can be revealed on the practice page, and the whole chapter is readable at
-`/chapter/[slug]/answers`. Progress is `localStorage` key `numeris.olevel.v1`; the
-footer has a reset control.
+It opens when that many questions in the chapter are marked done (a chapter with
+fewer than five opens at its own total). Its data is `/answers/<slug>.json`.
 
-The answers are not in the page HTML. Each chapter's key is a static file at
-`/answers/<slug>.json`, and the browser loads it only when the key is open and the
-student clicks reveal.
+Practice progress (self-marks, retries, last question) is `localStorage` key
+`numeris.olevel.v2`; the bank's marked-done list is `numeris.olevel.v1`. The
+footer has a reset control that clears both.
 
 ## Structure
 
 ```
 app/
   layout.tsx              fonts, metadata
-  page.tsx                intro home page
-  bank/page.tsx           question bank ledger (?paper=2 in the browser)
-  chapter/[slug]/         chapter + answers routes
-  practice/[slug]/[n]/    single-question route
+  page.tsx                home page
+  bank/page.tsx           chapter ledger (?paper=2)
+  search/page.tsx         search page
+  chapter/[slug]/         chapter + answer-key routes
+  q/[id]/                 practice page (one question by stable id)
+  practice/[slug]/[n]/    old question link -> /q/[id]
+  mistakes/, mocks/       placeholder pages
   globals.css             the whole design system
+  practice.css            practice page and question map additions
+  nx.css                  styles for the placeholder pages
   icon.svg                favicon
 components/
   Chrome.tsx              header, footer (reset)
-  HomeIntro.tsx           intro hero, paper cards, method, features
+  HomeIntro.tsx           home hero, paper cards, method, features
   BankView.tsx            paper tabs (real links) and chapter ledger
   ChapterView.tsx         question list and answer-key state
-  AnswersView.tsx         unlocked key (fetched from /answers)
-  Practice.tsx            sheet, zoom, lock/reveal, mark-done, prev/next
+  AnswersView.tsx         chapter answer key once unlocked
+  SearchView.tsx          search box and results
+  Practice.tsx            old practice page (no longer routed; kept for reference)
+  practice/Practice.tsx   sheet, zoom, hint, steps, self-mark, map, strip
+  practice/Scheme.tsx     mark scheme rows (shared with the answer key)
+  practice/pieces.tsx     tick, self-mark buttons, dialogs
+  nx/                     placeholder page chrome
 lib/
   bank.ts                 JSON loader, chapter/question lookup, totals
-  progress.ts             localStorage progress store (useSyncExternalStore)
+  progress.ts             localStorage marked-done store
+  practice-key.ts         answer steps and hint from a key file
+  practice-progress.ts    localStorage self-mark store (v2)
+  key.ts                  chapter key file types
 data/
-  bank/                   Paper 1 JSON (12 files)
-  bank-p2/                Paper 2 JSON (10 files)
+  bank/                   Paper 1 JSON (12 chapters)
+  bank-p2/                Paper 2 JSON (10 chapters)
+  meta/                   stable question ids (ids.json, questions.json)
 public/
-  answers/                Mark schemes per chapter, loaded on reveal
-scripts/                  PDF -> raw JSON compilers + grouping (see scripts/README.md)
-freebuff-static/          Static export output + Cloudflare worker (worker.js)
+  answers/<slug>.json     Chapter keys, loaded when the key is unlocked
+  answers/q/<id>.json     Per-question answer for the practice page
+  answers/img/            Printed mark-scheme images
+  search-index.json       Search list (question text, chapter name and blurb, number, marks)
+scripts/                  PDF compilers, exports and content check (see scripts/README.md)
 ```
 
 `data/` is read on the server per request in development and cached in production.
@@ -151,6 +176,9 @@ python scripts/render.py       # Paper 1 raw topics -> data/raw-bank
 python scripts/render2.py      # Paper 2 raw topics -> data/raw-bank-p2
 python scripts/regroup_bank.py # raw topics -> grouped data/bank and data/bank-p2
 python scripts/export_answers.py  # grouped bank -> public/answers
+python scripts/build_meta.py      # stable ids -> data/meta
+python scripts/export_practice_answers.py  # per-question answers + scheme images
+python scripts/build_search_index.py       # search list -> public/search-index.json
 python scripts/audit_p1.py     # read-only report, raw Paper 1
 python scripts/audit_p2.py     # read-only report, raw Paper 2
 ```
@@ -177,10 +205,17 @@ O Level theme.
 worker in `freebuff-static/worker.js` serves it and adds `.html` for page routes.
 The preview site is deployed from `freebuff-static/manifest.json`.
 
+## Private use
+
+The question sheets and mark schemes are Cambridge material and are kept for
+personal study only. Do not publish this site or the data. Get permission from
+Cambridge before any public launch.
+
 ## Checks
 
 ```bash
 npm run lint
 npx tsc --noEmit
+npm run check     # content check: data, ids, answer files, images, search list
 npm run build
 ```

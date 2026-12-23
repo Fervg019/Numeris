@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { allocation, type KeyFile } from "@/lib/key";
 import { progressFor, unlockAt, useProgress } from "@/lib/progress";
+import { SchemeBlock } from "@/components/practice/Scheme";
 
 type Q = { n: string; marks: number };
 
@@ -95,7 +96,7 @@ export function AnswersView({
           </div>
         </div>
         <p className="sub">
-          Worked solutions that show how each mark is earned.
+          Answer and working for every question in this chapter.
         </p>
       </header>
 
@@ -150,23 +151,7 @@ export function AnswersView({
                       No mark scheme was found for this question in the archive.
                     </p>
                   )}
-                  {answers.map((a, j) => (
-                    <div className="key-answer" key={j}>
-                      {(a.answer || a.marks != null) && (
-                        <>
-                          <span className="lbl">{a.part ?? "·"}</span>
-                          <span className="val">{a.answer || "—"}</span>
-                          {a.marks != null && <span className="amk">[{a.marks}]</span>}
-                        </>
-                      )}
-                      {a.notes && (
-                        <details className="why">
-                          <summary>Explanation</summary>
-                          <p>{a.notes}</p>
-                        </details>
-                      )}
-                    </div>
-                  ))}
+                  <SchemeBlock rows={answers} questionN={q.n} />
                 </div>
               </details>
             );

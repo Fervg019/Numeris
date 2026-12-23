@@ -4,7 +4,7 @@ import Link from "next/link";
 import { resetProgress } from "@/lib/progress";
 import { resetPracticeProgress } from "@/lib/practice-progress";
 
-export function Head({ active }: { active?: "home" | "bank" }) {
+export function Head({ active }: { active?: "home" | "bank" | "search" }) {
   return (
     <header className="head">
       <div className="shell head-in">
@@ -19,6 +19,9 @@ export function Head({ active }: { active?: "home" | "bank" }) {
           </Link>
           <Link href="/bank" className={active === "bank" ? "on" : ""}>
             Question bank
+          </Link>
+          <Link href="/search" className={active === "search" ? "on" : ""}>
+            Search
           </Link>
           <Link href="/#how-it-works">How it works</Link>
         </nav>
@@ -48,6 +51,7 @@ export function Foot() {
           <nav className="foot-links" aria-label="Footer">
             <Link href="/">Home</Link>
             <Link href="/bank">Question bank</Link>
+            <Link href="/search">Search</Link>
             <Link href="/#how-it-works">How it works</Link>
             <button
               type="button"
@@ -55,7 +59,7 @@ export function Foot() {
               onClick={() => {
                 if (
                   window.confirm(
-                    "Clear every marked-done question and revealed answer on this device?"
+                    "Clear all progress, saved marks and revealed answers on this device?"
                   )
                 ) {
                   resetProgress();
@@ -69,7 +73,7 @@ export function Foot() {
         </div>
         <p className="foot-fine">
           Question sheets from the 2026 worksheet archive · mark schemes ©
-          Cambridge · Progress stays in this browser.
+          Cambridge · For personal study only. Progress stays in this browser.
         </p>
       </div>
     </footer>

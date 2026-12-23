@@ -63,8 +63,8 @@ const CHAPTER_ORDER: Record<Paper, string[]> = {
   ],
 };
 
+/* Chapters stay cached for the life of the process. Data files do not change while the app runs. */
 const cache: Partial<Record<Paper, Chapter[]>> = {};
-const useCache = process.env.NODE_ENV === "production";
 
 let idsCache: Record<string, string[]> | null = null;
 function idIndex(): Record<string, string[]> {
@@ -82,16 +82,18 @@ function idIndex(): Record<string, string[]> {
 }
 
 export function chaptersOf(paper: Paper): Chapter[] {
-  if (useCache && cache[paper]) return cache[paper]!;
+  if (cache[paper]) return cache[paper]!;
   const dir = DIRS[paper];
-  if (!fs.existsSync(dir)) return [];
+  if (!fs.existsSync(/*turbopackIgnore: true*/ dir)) return [];
   const files = fs
-    .readdirSync(dir)
+    .readdirSync(/*turbopackIgnore: true*/ dir)
     .filter((f) => f.endsWith(".json"))
     .sort();
 
   const chapters = files.map((file) => {
-    const raw = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as {
+    const raw = JSON.parse(
+      fs.readFileSync(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ dir, file), "utf8")
+    ) as {
       slug: string;
       title: string;
       blurb?: string;

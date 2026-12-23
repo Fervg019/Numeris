@@ -50,12 +50,12 @@ const nxMath = STIX_Two_Text({
 export const metadata: Metadata = {
   title: "numeris · O Level Mathematics 4024",
   description:
-    "Cambridge O Level Mathematics 4024 topical question bank: Paper 1 and Paper 2 topics set as vector exam sheets, with the official mark scheme held back until the work is done.",
+    "Cambridge O Level Mathematics 4024 topical question bank: Paper 1 and Paper 2 topics set as vector exam sheets, with hints, step-by-step answers and a question map.",
   applicationName: "numeris",
   openGraph: {
     title: "numeris · O Level Mathematics 4024",
     description:
-      "Paper 1 and Paper 2 topics as vector exam sheets, with the mark scheme held back until the work is done.",
+      "Paper 1 and Paper 2 topics as vector exam sheets, with hints, step-by-step marking and a question map.",
     type: "website",
     siteName: "numeris",
   },

@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
     : { cacheComponents: true, partialPrefetching: true }),
   allowedDevOrigins: devOrigins,
   devIndicators: false,
+  // lib/bank.ts reads the bank JSON at runtime, so server traces must include it.
+  outputFileTracingIncludes: {
+    "/*": ["./data/bank/**/*", "./data/bank-p2/**/*", "./data/meta/**/*"],
+  },
 };
 
 export default nextConfig;

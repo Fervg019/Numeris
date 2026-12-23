@@ -13,8 +13,10 @@ scripts/
   export_answers.py  writes public/answers/<slug>.json from the grouped banks
   build_meta.py  assigns stable question ids -> data/meta/questions.json (hash to id)
                  and data/meta/ids.json (chapter slug to ordered ids)
-  export_practice_answers.py  writes one answer file per question, with scheme
-                 images kept -> public/answers/q/<id>.json
+  export_practice_answers.py  writes one answer file per question -> public/answers/q/<id>.json
+                 and the printed scheme images -> public/answers/img/
+  build_search_index.py  writes the search list -> public/search-index.json
+  check_content.py  read-only content check (data, ids, answer files, images, search list)
   audit_p1.py    read-only sanity report over data/raw-bank/
   audit_p2.py    read-only sanity report over data/raw-bank-p2/
 ```
@@ -35,7 +37,9 @@ python scripts/render2.py           # every raw Paper 2 chapter
 python scripts/regroup_bank.py      # raw topics -> 22 grouped chapters
 python scripts/export_answers.py    # rewrite public/answers/ after a rebuild
 python scripts/build_meta.py        # refresh ids after regroup_bank.py (new questions get new ids)
-python scripts/export_practice_answers.py  # rewrite public/answers/q/ for the practice page
+python scripts/export_practice_answers.py  # rewrite public/answers/q/ and public/answers/img/
+python scripts/build_search_index.py       # rewrite public/search-index.json
+python scripts/check_content.py            # read-only content check
 python scripts/render.py arithmetic
 python scripts/render2.py p2-a60-probability-without-tree-diagram
 python scripts/audit_p1.py          # no writes; per-chapter counts, raw Paper 1
@@ -94,7 +98,7 @@ python scripts/render.py
 Paper 1 mark schemes are MathType tables, so `render.py` keeps each question's
 printed scheme block as a grayscale image crop instead of transcribing it. The
 `text` field on Paper 1 questions is still the old extracted wording; the chapter
-list does not show it.
+list does not show it, and the search list uses it only for matching.
 
 `audit_p1.py` is expected to report 0 problems: every question has a sheet and at
 least one scheme crop, marks above zero, and no duplicate sheets. Run it on the
