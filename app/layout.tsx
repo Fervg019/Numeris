@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import {
+  Atkinson_Hyperlegible,
+  Inter,
+  JetBrains_Mono,
+  Newsreader,
+  STIX_Two_Text,
+} from "next/font/google";
 import "./globals.css";
+import "./nx.css";
+import "./practice.css";
 
 const display = Newsreader({
   subsets: ["latin"],
@@ -21,6 +29,21 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-mono",
+  display: "swap",
+});
+
+const nxSans = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-nx",
+  display: "swap",
+});
+
+const nxMath = STIX_Two_Text({
+  subsets: ["latin"],
+  style: ["normal"],
+  weight: ["400", "700"],
+  variable: "--font-nx-math",
   display: "swap",
 });
 
@@ -49,7 +72,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       data-theme="o"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={`${display.variable} ${body.variable} ${mono.variable} ${nxSans.variable} ${nxMath.variable}`}
       suppressHydrationWarning
     >
       <head>

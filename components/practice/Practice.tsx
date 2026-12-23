@@ -1,0 +1,744 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import {
+  buildSteps,
+  hintFromKey,
+  rowHasContent,
+  type PracticeRow,
+  type QuestionKeyFile,
+} from "@/lib/practice-key";
+import {
+  isMistake,
+  migrateLegacyChapter,
+  OUTCOME_LABEL,
+  recordOutcome,
+  setLastQuestion,
+  usePracticeProgress,
+  type Outcome,
+  type Result,
+} from "@/lib/practice-progress";
+import {
+  FinishFigure,
+  FormulaDialog,
+  ReportDialog,
+  SelfMark,
+  TickMark,
+} from "./pieces";
+
+export type PracticeQuestion = { n: string; marks: number; svg: string[] };
+export type MapQuestion = { id: string; n: string };
+
+type Props = {
+  chapter: { slug: string; title: string; paper: 1 | 2; index: number };
+  question: PracticeQuestion & { id: string };
+  questions: MapQuestion[];
+  index: number;
+  prevId: string | null;
+  nextId: string | null;
+  backHref: string;
+};
+
+type KeyStatus = "idle" | "loading" | "ready" | "error";
+
+const answerCache = new Map<string, QuestionKeyFile>();
+
+async function fetchQuestionKey(id: string): Promise<QuestionKeyFile> {
+  const cached = answerCache.get(id);
+  if (cached) return cached;
+  const res = await fetch(`/answers/q/${id}.json`);
+  if (!res.ok) throw new Error(`Answer file returned ${res.status}`);
+  const data = (await res.json()) as QuestionKeyFile;
+  answerCache.set(id, data);
+  return data;
+}
+
+function subscribeLocation(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+
+function variantFromUrl(): "a" | "b" {
+  return new URLSearchParams(window.location.search).get("v") === "b" ? "b" : "a";
+}
+
+function subscribePhone(callback: () => void) {
+  const query = window.matchMedia("(max-width: 760px)");
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function phoneFromWindow() {
+  return window.matchMedia("(max-width: 760px)").matches;
+}
+
+function tileClass(q: MapQuestion, currentId: string, results: Record<string, Result>) {
+  if (q.id === currentId) return "pm-tile is-current";
+  const outcome = results[q.id]?.outcome;
+  if (outcome === "got") return "pm-tile is-got";
+  if (outcome && isMistake(outcome)) return "pm-tile is-mistake";
+  return "pm-tile";
+}
+
+function tileLabel(q: MapQuestion, currentId: string, results: Record<string, Result>) {
+  if (q.id === currentId) return `Question ${q.n}, current question`;
+  const outcome = results[q.id]?.outcome;
+  if (outcome === "got") return `Question ${q.n}, done`;
+  if (outcome === "partly") return `Question ${q.n}, partly done, retry it`;
+  if (outcome === "missed") return `Question ${q.n}, missed, retry it`;
+  return `Question ${q.n}`;
+}
+
+function QuestionTile({
+  q,
+  currentId,
+  results,
+  hrefFor,
+}: {
+  q: MapQuestion;
+  currentId: string;
+  results: Record<string, Result>;
+  hrefFor: (id: string) => string;
+}) {
+  return (
+    <Link
+      href={hrefFor(q.id)}
+      className={tileClass(q, currentId, results)}
+      aria-current={q.id === currentId ? "true" : undefined}
+      aria-label={tileLabel(q, currentId, results)}
+    >
+      {q.n}
+    </Link>
+  );
+}
+
+function MapLegend() {
+  return (
+    <ul className="pm-legend" aria-label="Question map key">
+      <li>
+        <span className="pm-swatch pm-swatch-got" aria-hidden="true" />
+        Done
+      </li>
+      <li>
+        <span className="pm-swatch pm-swatch-mistake" aria-hidden="true" />
+        Mistakes
+      </li>
+      <li>
+        <span className="pm-swatch pm-swatch-now" aria-hidden="true" />
+        Now
+      </li>
+    </ul>
+  );
+}
+
+function QuestionMap({
+  questions,
+  currentId,
+  results,
+  hrefFor,
+  mapRef,
+  chapterTitle,
+}: {
+  questions: MapQuestion[];
+  currentId: string;
+  results: Record<string, Result>;
+  hrefFor: (id: string) => string;
+  mapRef: RefObject<HTMLDivElement | null>;
+  chapterTitle: string;
+}) {
+  const done = questions.filter((q) => results[q.id]?.outcome === "got").length;
+  const retry = questions.filter((q) => {
+    const outcome = results[q.id]?.outcome;
+    return outcome ? isMistake(outcome) : false;
+  }).length;
+
+  return (
+    <div className="pm-map">
+      <h2 className="pm-map-title">Question map</h2>
+      <p className="pm-map-sub">
+        {chapterTitle}: {done} done, {retry} to retry
+      </p>
+      <div className="pm-map-grid" ref={mapRef}>
+        {questions.map((q) => (
+          <QuestionTile
+            key={q.id}
+            q={q}
+            currentId={currentId}
+            results={results}
+            hrefFor={hrefFor}
+          />
+        ))}
+      </div>
+      <MapLegend />
+    </div>
+  );
+}
+
+function SchemeBlock({ rows, questionN }: { rows: PracticeRow[]; questionN: string }) {
+  const shown = rows.filter(rowHasContent);
+  if (shown.length === 0) return null;
+  const imageCount = shown.filter((row) => row.image).length;
+
+  return (
+    <div className="pm-scheme">
+      {shown.map((row, i) => {
+        const answerText = (row.answer || "").trim();
+        const imageIndex = shown.slice(0, i + 1).filter((item) => item.image).length;
+        return (
+          <div className="pm-scheme-row" key={i}>
+            {(row.part || answerText || row.marks != null) && (
+              <div className="answer-line">
+                {row.part && <span className="lbl">{row.part}</span>}
+                {answerText && <span className="val">{row.answer}</span>}
+                {row.marks != null && (
+                  <span className="amk">
+                    [{row.marks} {row.marks === 1 ? "mark" : "marks"}]
+                  </span>
+                )}
+              </div>
+            )}
+            {row.notes && <p className="pm-note">{row.notes}</p>}
+            {row.image && (
+              // eslint-disable-next-line @next/next/no-img-element -- scheme crops are data URLs
+              <img
+                className="scheme-img"
+                src={row.image}
+                alt={`Mark scheme${row.part ? `, part ${row.part}` : ""} for question ${questionN}${
+                  imageCount > 1 ? `, image ${imageIndex}` : ""
+                }`}
+                loading="lazy"
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Practice(props: Props) {
+  /* Key by question id so every panel, zoom and fetch starts fresh. */
+  return <PracticeView key={props.question.id} {...props} />;
+}
+
+function PracticeView({
+  chapter,
+  question,
+  questions,
+  index,
+  prevId,
+  nextId,
+  backHref,
+}: Props) {
+  const router = useRouter();
+  const variant = useSyncExternalStore(subscribeLocation, variantFromUrl, () => "a" as const);
+  const isPhone = useSyncExternalStore(subscribePhone, phoneFromWindow, () => false);
+  const store = usePracticeProgress();
+  const result: Outcome | null = store.results[question.id]?.outcome ?? null;
+
+  /* Phones always get the single-column layout with the question strip. */
+  const layout: "a" | "b" = isPhone ? "b" : variant;
+
+  const total = questions.length;
+  const isLast = nextId === null;
+  const nextQuestion = nextId ? questions[index + 1] ?? null : null;
+  const hrefFor = (id: string) => `/q/${id}${variant === "b" ? "?v=b" : ""}`;
+
+  const [keyData, setKeyData] = useState<QuestionKeyFile | null>(null);
+  const [keyStatus, setKeyStatus] = useState<KeyStatus>("idle");
+  const [hintOpen, setHintOpen] = useState(false);
+  const [answerOpen, setAnswerOpen] = useState(false);
+  const [revealed, setRevealed] = useState(1);
+  const [zoomOverride, setZoomOverride] = useState<number | null>(null);
+  const zoom = zoomOverride ?? (isPhone ? 1.5 : 1);
+  const [announcement, setAnnouncement] = useState("");
+  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLElement>(null);
+
+  const legacyPairs = useMemo(
+    () => questions.map((q) => ({ n: q.n, id: q.id })),
+    [questions]
+  );
+
+  /* Remember the reader's place. */
+  useEffect(() => {
+    setLastQuestion(question.id, chapter.slug);
+  }, [question.id, chapter.slug]);
+
+  useEffect(() => {
+    migrateLegacyChapter(chapter.slug, legacyPairs);
+  }, [chapter.slug, legacyPairs]);
+
+  useEffect(() => {
+    const root = layout === "b" ? stripRef.current : mapRef.current;
+    const current = root?.querySelector<HTMLElement>('[aria-current="true"]');
+    current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [question.id, layout]);
+
+  const steps = useMemo(() => (keyData ? buildSteps(keyData) : []), [keyData]);
+  const totalSteps = steps.length;
+  const allStepsShown = keyStatus === "ready" && revealed >= totalSteps;
+  const canMark = keyStatus === "ready" && (allStepsShown || totalSteps === 0);
+  const hintText = useMemo(() => hintFromKey(keyData), [keyData]);
+
+  const requestKey = () => {
+    if (keyStatus === "loading" || keyStatus === "ready") return;
+    setKeyStatus("loading");
+    fetchQuestionKey(question.id)
+      .then((data) => {
+        setKeyData(data);
+        setKeyStatus("ready");
+      })
+      .catch(() => {
+        setKeyStatus("error");
+      });
+  };
+
+  const openAnswer = () => {
+    setAnswerOpen(true);
+    setRevealed(1);
+    requestKey();
+  };
+
+  const hideAnswer = () => setAnswerOpen(false);
+
+  const toggleHint = () => {
+    if (!hintOpen) requestKey();
+    setHintOpen(!hintOpen);
+  };
+
+  const nextStep = () => setRevealed((value) => Math.min(totalSteps, value + 1));
+
+  const choose = (outcome: Outcome) => {
+    recordOutcome(question.id, outcome);
+    setAnnouncement(
+      outcome === "got"
+        ? "Saved: Got it. A tick was added to the question."
+        : `Saved: ${OUTCOME_LABEL[outcome]}. This question is in Mistakes for a retry.`
+    );
+  };
+
+  const changeZoom = (next: number) =>
+    setZoomOverride(Math.min(2, Math.max(1, Math.round(next * 100) / 100)));
+
+  /* Keyboard: arrows move, H toggles the hint, A toggles the answer. */
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector("dialog[open]")) return;
+      const key = event.key.toLowerCase();
+      if (event.key === "ArrowLeft" && prevId) {
+        event.preventDefault();
+        router.push(hrefFor(prevId));
+      } else if (event.key === "ArrowRight" && nextId) {
+        event.preventDefault();
+        router.push(hrefFor(nextId));
+      } else if (key === "h") {
+        event.preventDefault();
+        toggleHint();
+      } else if (key === "a") {
+        event.preventDefault();
+        if (answerOpen) hideAnswer();
+        else openAnswer();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
+
+  const progressPct = total ? ((index + 1) / total) * 100 : 0;
+
+  /* Actions that sit in the sheet foot, in the order of the work. */
+  let footMain: ReactNode = null;
+  if (!answerOpen) {
+    footMain = (
+      <>
+        <button
+          type="button"
+          className="btn ghost"
+          aria-expanded={hintOpen}
+          onClick={toggleHint}
+        >
+          {hintOpen ? "Hide hint" : "Hint"}
+        </button>
+        <button type="button" className="btn" onClick={openAnswer}>
+          Show answer
+        </button>
+      </>
+    );
+  } else if (keyStatus === "idle" || keyStatus === "loading") {
+    footMain = (
+      <span className="pm-state-inline" role="status">
+        Loading the answer…
+      </span>
+    );
+  } else if (keyStatus === "error") {
+    footMain = (
+      <span className="pm-state-inline" role="alert">
+        The answer could not load.
+      </span>
+    );
+  } else if (revealed < totalSteps) {
+    footMain = (
+      <>
+        <button type="button" className="btn" onClick={nextStep}>
+          Next step
+        </button>
+        <span className="pm-step-count">
+          Step {revealed} of {totalSteps}
+        </span>
+      </>
+    );
+  } else if (!result) {
+    footMain = (
+      <>
+        <span className="pm-selfmark-q">How did you do?</span>
+        <SelfMark value={result} onChoose={choose} />
+      </>
+    );
+  } else {
+    footMain = (
+      <>
+        <SelfMark value={result} onChoose={choose} />
+        <span className="pm-saved">
+          Saved.
+          {nextQuestion ? ` Next up: question ${nextQuestion.n}.` : ""}
+        </span>
+      </>
+    );
+  }
+
+  return (
+    <div className="shell practice" data-layout={layout}>
+      <h1 className="sr-only">
+        {chapter.title}: Question {question.n}
+      </h1>
+
+      <div className="practice-top">
+        <div className="meta">
+          <Link href={backHref} className="back">
+            ← {chapter.title}
+          </Link>
+          <span className="sep" />
+          <span className="meta-count">
+            Paper {chapter.paper} · Question {index + 1} of {total}
+            <span className="meta-marks">
+              {" "}
+              · {question.marks > 0 ? `${question.marks} marks` : "Marks n/a"}
+            </span>
+          </span>
+          {result === "got" && (
+            <span className="pm-meta-tick">
+              <TickMark />
+            </span>
+          )}
+          <div
+            className="pbar"
+            role="progressbar"
+            aria-label="Question position in this chapter"
+            aria-valuemin={1}
+            aria-valuemax={total}
+            aria-valuenow={index + 1}
+            aria-valuetext={`Question ${index + 1} of ${total}`}
+          >
+            <i style={{ width: `${progressPct}%` }} />
+          </div>
+        </div>
+
+        <div className="pm-tools">
+          <p className="pm-keys">
+            Keyboard: arrow keys move, H opens the hint, A shows the answer.
+          </p>
+          <div className="pm-links">
+            <button
+              type="button"
+              className="pm-link"
+              onClick={() => setFormulaOpen(true)}
+            >
+              Formula sheet
+            </button>
+            <button
+              type="button"
+              className="pm-link"
+              onClick={() => setReportOpen(true)}
+            >
+              Report a problem
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="pm-cols">
+        <div className="pm-main">
+          {layout === "b" && (
+            <div className="pm-strip-wrap">
+              <p className="pm-strip-label">Jump to a question</p>
+              <nav
+                className="pm-strip"
+                aria-label="Questions in this chapter"
+                ref={stripRef}
+              >
+                {questions.map((q) => (
+                  <QuestionTile
+                    key={q.id}
+                    q={q}
+                    currentId={question.id}
+                    results={store.results}
+                    hrefFor={hrefFor}
+                  />
+                ))}
+              </nav>
+            </div>
+          )}
+
+          <article className="sheet">
+            <div className="sheet-margin" aria-hidden="true">
+              <div className="qn">{question.n}</div>
+              <div className="marks">
+                {question.marks > 0 ? `${question.marks} MK` : "MK n/a"}
+              </div>
+              <div className="rule" />
+              <div className="chapter-ref">
+                P{chapter.paper}
+                <br />
+                {String(chapter.index).padStart(2, "0")}
+              </div>
+              {result === "got" && <TickMark />}
+            </div>
+
+            <div className="sheet-main">
+              <div className="sheet-tools">
+                <span className="label">
+                  {zoom > 1 ? "Scroll to see all" : "Question sheet"}
+                </span>
+                <div className="zoom" role="group" aria-label="Zoom the question sheet">
+                  <button
+                    type="button"
+                    onClick={() => changeZoom(zoom - 0.25)}
+                    disabled={zoom <= 1}
+                    aria-label="Zoom out"
+                  >
+                    −
+                  </button>
+                  <span aria-live="polite">{Math.round(zoom * 100)}%</span>
+                  <button
+                    type="button"
+                    onClick={() => changeZoom(zoom + 0.25)}
+                    disabled={zoom >= 2}
+                    aria-label="Zoom in"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="q-sheets">
+                {question.svg.map((svg, i) => (
+                  <div
+                    key={i}
+                    className="q-sheet"
+                    style={{ "--zoom": zoom } as CSSProperties}
+                    role="img"
+                    aria-label={`Question ${question.n} sheet${
+                      question.svg.length > 1 ? ` ${i + 1} of ${question.svg.length}` : ""
+                    }`}
+                    tabIndex={0}
+                    dangerouslySetInnerHTML={{ __html: svg }}
+                  />
+                ))}
+              </div>
+
+              {hintOpen && (
+                <div className="pm-hint" role="note" aria-label="Hint">
+                  <div className="pm-hint-head">
+                    <h2 className="pm-hint-title">Hint</h2>
+                    <button
+                      type="button"
+                      className="pm-textbtn"
+                      onClick={() => setHintOpen(false)}
+                    >
+                      Hide hint
+                    </button>
+                  </div>
+                  {keyStatus === "loading" || keyStatus === "idle" ? (
+                    <p className="pm-state" role="status">
+                      Loading the hint…
+                    </p>
+                  ) : keyStatus === "error" ? (
+                    <div className="pm-state" role="alert">
+                      <p>The hint could not load. Check your connection, then try again.</p>
+                      <button
+                        type="button"
+                        className="btn ghost small"
+                        onClick={requestKey}
+                      >
+                        Try again
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="pm-hint-text">
+                        {hintText ||
+                          (totalSteps === 1
+                            ? "This question has one worked step. Press Show answer when you are ready."
+                            : "No hint is stored for this question. Press Show answer when you are ready.")}
+                      </p>
+                      {hintText && (
+                        <p className="pm-hint-note">
+                          This is the first marking step, not the full answer.
+                        </p>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+
+              {answerOpen && (
+                <div className="answer-block pm-answer" role="region" aria-label="Answer">
+                  <div className="answer-head">
+                    <span>Answer and working</span>
+                    <button type="button" onClick={hideAnswer}>
+                      Hide
+                    </button>
+                  </div>
+                  <div className="answer-body">
+                    {keyStatus === "loading" || keyStatus === "idle" ? (
+                      <p className="pm-state" role="status">
+                        Loading the answer…
+                      </p>
+                    ) : keyStatus === "error" ? (
+                      <div className="pm-state" role="alert">
+                        <p>
+                          The answer could not load. Check your connection, then try again.
+                        </p>
+                        <button
+                          type="button"
+                          className="btn ghost small"
+                          onClick={requestKey}
+                        >
+                          Try again
+                        </button>
+                      </div>
+                    ) : totalSteps === 0 ? (
+                      <>
+                        <p className="pm-state">
+                          No worked answer is stored for this question yet. Mark your own
+                          work below.
+                        </p>
+                        {canMark && isLast && result && <FinishNote title={chapter.title} />}
+                      </>
+                    ) : (
+                      <>
+                        <ol className="pm-steps">
+                          {(canMark ? steps : steps.slice(0, revealed)).map((step, i) => (
+                            <li className="pm-step" key={i}>
+                              <span className="pm-step-label">
+                                {step.kind === "scheme" ? "Mark scheme" : `Step ${i + 1}`}
+                              </span>
+                              {step.kind === "text" ? (
+                                <p className="pm-step-text">{step.text}</p>
+                              ) : (
+                                <SchemeBlock
+                                  rows={keyData?.rows ?? []}
+                                  questionN={question.n}
+                                />
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                        {canMark && isLast && result && <FinishNote title={chapter.title} />}
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="sheet-foot">
+                <div className="pm-foot-main">{footMain}</div>
+                <div className="practice-nav">
+                  {prevId ? (
+                    <Link className="btn ghost" href={hrefFor(prevId)}>
+                      ← Previous
+                    </Link>
+                  ) : (
+                    <span className="btn ghost disabled">← Previous</span>
+                  )}
+                  {nextId ? (
+                    <Link className={`btn${answerOpen && result ? "" : " ghost"}`} href={hrefFor(nextId)}>
+                      Next question →
+                    </Link>
+                  ) : (
+                    <Link className={`btn${answerOpen && result ? "" : " ghost"}`} href={backHref}>
+                      Back to {chapter.title}
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        {layout === "a" && (
+          <aside className="pm-aside" aria-label="Question map">
+            <QuestionMap
+              questions={questions}
+              currentId={question.id}
+              results={store.results}
+              hrefFor={hrefFor}
+              mapRef={mapRef}
+              chapterTitle={chapter.title}
+            />
+          </aside>
+        )}
+      </div>
+
+      <FormulaDialog open={formulaOpen} onClose={() => setFormulaOpen(false)} />
+      <ReportDialog
+        open={reportOpen}
+        onClose={() => setReportOpen(false)}
+        questionId={question.id}
+        questionN={question.n}
+      />
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
+    </div>
+  );
+}
+
+function FinishNote({ title }: { title: string }) {
+  return (
+    <div className="pm-finish">
+      <FinishFigure />
+      <div>
+        <p className="pm-finish-title">Last question in {title}.</p>
+        <p className="pm-finish-sub">
+          Go back to the chapter below to pick another topic.
+        </p>
+      </div>
+    </div>
+  );
+}

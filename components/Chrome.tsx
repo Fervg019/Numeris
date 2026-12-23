@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { resetProgress } from "@/lib/progress";
+import { resetPracticeProgress } from "@/lib/practice-progress";
 
 export function Head({ active }: { active?: "home" | "bank" }) {
   return (
@@ -58,6 +59,7 @@ export function Foot() {
                   )
                 ) {
                   resetProgress();
+                  resetPracticeProgress();
                 }
               }}
             >

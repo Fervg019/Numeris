@@ -1,0 +1,1 @@
+{"id":"alg-0049","rows":[{"part":null,"answer":"x = 10","notes":"","marks":2}],"explanation":"The common denominator is (15+5√5)(15−5√5) = 225−125 = 100. The numerator is x[(15−5√5)+(15+5√5)] = 30x. So 30x/100 = 3, which gives x = 10. [2]"}

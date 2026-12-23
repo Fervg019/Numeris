@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
 import { allChapters, getQuestion } from "@/lib/bank";
-import { Head, Foot } from "@/components/Chrome";
-import { Practice } from "@/components/Practice";
+
+const staticExport = process.env.NUMERIS_STATIC_EXPORT === "1";
 
 export function generateStaticParams() {
   return allChapters().flatMap((c) =>
@@ -10,21 +10,12 @@ export function generateStaticParams() {
   );
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string; n: string }>;
-}): Promise<Metadata> {
-  const { slug, n } = await params;
-  const found = getQuestion(slug, n);
-  return {
-    title: found
-      ? `${found.chapter.title} · Question ${found.question.n} · numeris 4024`
-      : "Question · numeris 4024",
-  };
-}
-
-export default async function PracticePage({
+/**
+ * Old question URL: send the reader to the stable id.
+ * Server builds redirect with a 307. Static export writes a page with an
+ * instant meta refresh and a link, because redirects do not exist there.
+ */
+export default async function LegacyPracticePage({
   params,
 }: {
   params: Promise<{ slug: string; n: string }>;
@@ -32,30 +23,19 @@ export default async function PracticePage({
   const { slug, n } = await params;
   const found = getQuestion(slug, n);
   if (!found) notFound();
+  const to = `/q/${found.question.id}`;
+  if (!staticExport) redirect(to);
 
   return (
-    <>
-      <Head active="bank" />
-      <main>
-        <Practice
-          chapter={{
-            slug: found.chapter.slug,
-            title: found.chapter.title,
-            index: found.chapter.index,
-            paper: found.chapter.paper,
-          }}
-          question={{
-            n: found.question.n,
-            marks: found.question.marks,
-            svg: found.question.svg,
-          }}
-          index={found.index}
-          total={found.chapter.questions.length}
-          prev={found.prev?.n ?? null}
-          next={found.next?.n ?? null}
-        />
-      </main>
-      <Foot />
-    </>
+    <main className="nx nx-stub">
+      <meta httpEquiv="refresh" content={`0; url=${to}`} />
+      <h1>This question moved</h1>
+      <p>
+        Question {found.question.n} of {found.chapter.title} now has its own page.
+      </p>
+      <Link className="nx-btn nx-btn-primary nx-btn-lg" href={to}>
+        Open question {found.question.n}
+      </Link>
+    </main>
   );
 }

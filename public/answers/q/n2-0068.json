@@ -1,0 +1,1 @@
+{"id":"n2-0068","rows":[{"part":null,"answer":"1540","notes":"for answer 1540 k , where k is an integer or for 2 × 2 × 5 × 7 and 2 × 5 × 7 × 11 seen or 2, 5, 7, 11","marks":2}],"explanation":"Write both numbers as prime factors: 140 = 2² × 5 × 7; 770 = 2 × 5 × 7 × 11. The LCM uses the highest power of each prime: 2² × 5 × 7 × 11 = 4 × 5 × 7 × 11 = 1540. [2]"}

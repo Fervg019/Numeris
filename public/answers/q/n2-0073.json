@@ -1,0 +1,1 @@
+{"id":"n2-0073","rows":[{"part":"(c)","answer":"16","notes":"for Venn Diagram and 17 in (G ∪ S)′","marks":2}],"explanation":"(c) People who used at least one of gym and pool = 80 – 17 = 63. Let x be the number who used both. Gym only = 48 – x; pool only = 31 – x. (48 – x) + x + (31 – x) = 63 → 79 – x = 63 → x = 16. So 16 people used both. [2]"}

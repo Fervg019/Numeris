@@ -1,0 +1,1 @@
+{"id":"stat-0065","rows":[{"part":"(a)","answer":"8","notes":"","marks":1},{"part":"(b)","answer":"9/28","notes":"","marks":1}],"explanation":"The class has 28 students. Boys: 11 + 3 = 14, so girls: 28 − 14 = 14. Girls who live 1 km or less: 14 − 6 = 8. [1]\nStudents who live more than 1 km: 3 boys + 6 girls = 9. Probability = 9/28. [1]"}

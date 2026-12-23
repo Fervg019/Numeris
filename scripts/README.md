@@ -11,6 +11,10 @@ scripts/
   parse7.py      Paper 2 column-aware scheme row parser (uses parse6.split_label)
   parse6.py      word-token scheme parser (label splitting)
   export_answers.py  writes public/answers/<slug>.json from the grouped banks
+  build_meta.py  assigns stable question ids -> data/meta/questions.json (hash to id)
+                 and data/meta/ids.json (chapter slug to ordered ids)
+  export_practice_answers.py  writes one answer file per question, with scheme
+                 images kept -> public/answers/q/<id>.json
   audit_p1.py    read-only sanity report over data/raw-bank/
   audit_p2.py    read-only sanity report over data/raw-bank-p2/
 ```
@@ -30,6 +34,8 @@ python scripts/render.py            # every raw Paper 1 chapter
 python scripts/render2.py           # every raw Paper 2 chapter
 python scripts/regroup_bank.py      # raw topics -> 22 grouped chapters
 python scripts/export_answers.py    # rewrite public/answers/ after a rebuild
+python scripts/build_meta.py        # refresh ids after regroup_bank.py (new questions get new ids)
+python scripts/export_practice_answers.py  # rewrite public/answers/q/ for the practice page
 python scripts/render.py arithmetic
 python scripts/render2.py p2-a60-probability-without-tree-diagram
 python scripts/audit_p1.py          # no writes; per-chapter counts, raw Paper 1

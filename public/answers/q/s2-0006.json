@@ -1,0 +1,1 @@
+{"id":"s2-0006","rows":[{"part":"(i)","answer":"3","notes":"","marks":1},{"part":"(ii)","answer":"{4, 8, 10}","notes":"","marks":1}],"explanation":"(i) The only number that is both a multiple of 3 and a prime is 3, so a = 3. [1]\n(ii) M ∪ P = {2, 3, 5, 6, 7, 9, 11, 12}, so (M ∪ P)' = {4, 8, 10}. [1]"}

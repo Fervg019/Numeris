@@ -1,0 +1,1 @@
+{"id":"alg-0048","rows":[{"part":null,"answer":"d = 5√2/2 or d = −5√2/2","notes":"","marks":2}],"explanation":"Cross-multiply: (2d)(5d) = (3√17−2√7)(3√17+2√7). The left side is 10d². The right side is 9×17 − 4×7 = 153−28 = 125. So d² = 12.5 = 25/2. Then d = ±5/√2 = ±5√2/2. [2]"}

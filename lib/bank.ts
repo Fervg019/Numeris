@@ -11,6 +11,7 @@ export type SchemeRow = {
 
 export type Question = {
   n: string;
+  id: string;
   marks: number;
   svg: string[];
   text: string;
@@ -65,6 +66,21 @@ const CHAPTER_ORDER: Record<Paper, string[]> = {
 const cache: Partial<Record<Paper, Chapter[]>> = {};
 const useCache = process.env.NODE_ENV === "production";
 
+let idsCache: Record<string, string[]> | null = null;
+function idIndex(): Record<string, string[]> {
+  if (idsCache) return idsCache;
+  const file = path.join(process.cwd(), "data", "meta", "ids.json");
+  if (!fs.existsSync(file)) {
+    throw new Error("Missing data/meta/ids.json. Run python scripts/build_meta.py.");
+  }
+  idsCache = (
+    JSON.parse(fs.readFileSync(file, "utf8")) as {
+      chapters: Record<string, string[]>;
+    }
+  ).chapters;
+  return idsCache;
+}
+
 export function chaptersOf(paper: Paper): Chapter[] {
   if (useCache && cache[paper]) return cache[paper]!;
   const dir = DIRS[paper];
@@ -79,7 +95,7 @@ export function chaptersOf(paper: Paper): Chapter[] {
       slug: string;
       title: string;
       blurb?: string;
-      questions: Question[];
+      questions: Omit<Question, "id">[];
     };
     return {
       slug: raw.slug,
@@ -87,11 +103,12 @@ export function chaptersOf(paper: Paper): Chapter[] {
       index: 0,
       blurb: raw.blurb || "",
       paper,
-      questions: raw.questions,
+      questions: raw.questions.map((q) => ({ ...q, id: "" })),
     } as Chapter;
   });
 
   const order = CHAPTER_ORDER[paper];
+  const ids = idIndex();
   chapters
     .sort((a, b) => {
       const ai = order.indexOf(a.slug);
@@ -101,6 +118,15 @@ export function chaptersOf(paper: Paper): Chapter[] {
     })
     .forEach((c, i) => {
       c.index = i + 1;
+      const list = ids[c.slug];
+      if (!list || list.length !== c.questions.length) {
+        throw new Error(
+          `Stable ids for ${c.slug} are out of date. Run python scripts/build_meta.py.`
+        );
+      }
+      c.questions.forEach((q, qi) => {
+        q.id = list[qi];
+      });
     });
 
   cache[paper] = chapters;
@@ -130,6 +156,21 @@ export function getQuestion(slug: string, n: string) {
     prev: index > 0 ? chapter.questions[index - 1] : null,
     next: index < chapter.questions.length - 1 ? chapter.questions[index + 1] : null,
   };
+}
+
+export function getQuestionById(id: string) {
+  for (const chapter of allChapters()) {
+    const index = chapter.questions.findIndex((q) => q.id === id);
+    if (index < 0) continue;
+    return {
+      chapter,
+      question: chapter.questions[index],
+      index,
+      prev: index > 0 ? chapter.questions[index - 1] : null,
+      next: index < chapter.questions.length - 1 ? chapter.questions[index + 1] : null,
+    };
+  }
+  return null;
 }
 
 export const chapterMarks = (c: Chapter) =>
