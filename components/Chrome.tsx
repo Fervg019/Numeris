@@ -50,19 +50,9 @@ export function Foot() {
             <span className="foot-mark">numeris</span>
             <span className="fine">Mathematics · O Level to Further Maths</span>
           </div>
-          <nav className="foot-links" aria-label="Footer">
-            <Link href="/">Home</Link>
-            <Link href="/bank">Question bank</Link>
-            <Link href="/search">Search</Link>
-            <Link href="/mistakes">Mistakes</Link>
-          </nav>
         </div>
         <p className="foot-status">
           O Level is live · Add Maths, A Level Maths and Further Maths are in progress
-        </p>
-        <p className="foot-fine">
-          Question sheets from the 2026 worksheet archive · mark schemes ©
-          Cambridge · For personal study only. Progress stays in this browser.
         </p>
       </div>
     </footer>
