@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata } from "next";
 import {
   Atkinson_Hyperlegible,
   Inter,
@@ -62,11 +62,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#f4efe4",
-};
-
-const themeBoot = `try{var d=document.documentElement,l=localStorage.getItem('numeris.level');if(l)d.dataset.theme=l;if(localStorage.getItem('numeris.mode')==='dark')d.dataset.mode='dark';}catch(e){}try{var d=document.documentElement;d.classList.add('motion-pending');var go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove('motion-pending');d.classList.add('motion-ready');});});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}`;
+const themeBoot = `try{var d=document.documentElement,l=localStorage.getItem('numeris.level');if(l)d.dataset.theme=l;var dark=localStorage.getItem('numeris.mode')==='dark';if(dark)d.dataset.mode='dark';var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.setAttribute('content',dark?'#13140f':'#f4efe4');}catch(e){}try{var d=document.documentElement;d.classList.add('motion-pending');var go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove('motion-pending');d.classList.add('motion-ready');});});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

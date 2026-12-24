@@ -12,6 +12,14 @@ type ViewTransitionDocument = Document & {
   };
 };
 
+const THEME_COLOR: Record<Mode, string> = { light: "#f4efe4", dark: "#13140f" };
+
+function setThemeColor(mode: Mode) {
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", THEME_COLOR[mode]);
+}
+
 function applyMode(mode: Mode) {
   const root = document.documentElement;
   if (mode === "dark") root.dataset.mode = "dark";
@@ -21,6 +29,7 @@ function applyMode(mode: Mode) {
   } catch {
     /* private mode: the choice lasts for this page only */
   }
+  setThemeColor(mode);
 }
 
 export function ModeToggle() {
@@ -28,7 +37,9 @@ export function ModeToggle() {
   const btnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    setMode(document.documentElement.dataset.mode === "dark" ? "dark" : "light");
+    const saved: Mode = document.documentElement.dataset.mode === "dark" ? "dark" : "light";
+    setMode(saved);
+    setThemeColor(saved);
   }, []);
 
   const toggle = () => {
