@@ -239,7 +239,7 @@ export function HomeIntro({ papers }: { papers: PaperSummary[] }) {
       <section className="shell home-section">
         <div className="home-cta" data-reveal>
           <div>
-            <p className="eyebrow">O Level Mathematics · Live now</p>
+            <p className="eyebrow">O Level · Live now</p>
             <h2>Start with the paper you are on.</h2>
             <p>
               {totalQuestions.toLocaleString("en-GB")} O Level questions across{" "}

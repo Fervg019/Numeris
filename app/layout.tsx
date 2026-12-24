@@ -66,7 +66,7 @@ export const viewport: Viewport = {
   themeColor: "#f4efe4",
 };
 
-const themeBoot = `try{var l=localStorage.getItem('numeris.level');if(l)document.documentElement.dataset.theme=l;}catch(e){}try{var d=document.documentElement;d.classList.add('motion-pending');var go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove('motion-pending');d.classList.add('motion-ready');});});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}`;
+const themeBoot = `try{var d=document.documentElement,l=localStorage.getItem('numeris.level');if(l)d.dataset.theme=l;if(localStorage.getItem('numeris.mode')==='dark')d.dataset.mode='dark';}catch(e){}try{var d=document.documentElement;d.classList.add('motion-pending');var go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove('motion-pending');d.classList.add('motion-ready');});});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ModeToggle } from "./ModeToggle";
 import { SoundToggle } from "./SoundToggle";
 
 export function Head({
@@ -30,6 +31,7 @@ export function Head({
         </nav>
 
         <span className="spacer" />
+        <ModeToggle />
         <SoundToggle />
         {active !== "bank" && active !== "home" && (
           <Link className="head-cta" href="/bank">
