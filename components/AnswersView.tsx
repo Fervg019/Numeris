@@ -6,7 +6,7 @@ import { allocation, type KeyFile } from "@/lib/key";
 import { progressFor, unlockAt, useProgress } from "@/lib/progress";
 import { SchemeBlock } from "@/components/practice/Scheme";
 
-type Q = { n: string; marks: number };
+type Q = { id: string; n: string; marks: number };
 
 export function AnswersView({
   chapter,
@@ -130,7 +130,7 @@ export function AnswersView({
                 </summary>
                 <div className="key-body">
                   <div className="key-head">
-                    <Link href={`/practice/${chapter.slug}/${q.n}`}>
+                    <Link href={`/q/${q.id}`}>
                       Open question {q.n} →
                     </Link>
                   </div>

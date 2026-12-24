@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { progressFor, unlockAt, useProgress } from "@/lib/progress";
+import { CountUp } from "./CountUp";
 
-type Item = { n: string; marks: number };
+type Item = { id: string; n: string; marks: number };
 
 export function ChapterView({
   chapter,
@@ -59,7 +60,7 @@ export function ChapterView({
               return (
                 <Link
                   key={q.n}
-                  href={`/practice/${chapter.slug}/${q.n}`}
+                  href={`/q/${q.id}`}
                   className={`qitem${isDone ? " is-done" : ""}`}
                 >
                   <span className="qtitle">Question {q.n}</span>
@@ -79,7 +80,7 @@ export function ChapterView({
           <div className="stat-box">
             <div className="k">Progress</div>
             <div className="v">
-              {done}
+              <CountUp id={`chapter-${chapter.slug}-done`} value={done} />
               <span className="muted"> / {total}</span>
             </div>
             <div className="bar">
@@ -92,7 +93,7 @@ export function ChapterView({
             <Link
               className="btn"
               style={{ width: "100%", marginTop: 14 }}
-              href={`/practice/${chapter.slug}/${chapter.questions[start].n}`}
+              href={`/q/${chapter.questions[start].id}`}
             >
               {done === 0
                 ? "Start question 1"

@@ -27,9 +27,10 @@ import {
   type Outcome,
   type Result,
 } from "@/lib/practice-progress";
+import { toggleDone } from "@/lib/progress";
+import { playSfx } from "@/lib/sound";
 import {
   FinishFigure,
-  FormulaDialog,
   ReportDialog,
   SelfMark,
   TickMark,
@@ -52,6 +53,48 @@ type Props = {
 type KeyStatus = "idle" | "loading" | "ready" | "error";
 
 const answerCache = new Map<string, QuestionKeyFile>();
+
+type VisitState = {
+  hintOpen: boolean;
+  answerOpen: boolean;
+  revealed: number;
+  zoomOverride: number | null;
+};
+
+/* Hint, answer and zoom state stay with each question for the visit, and
+   survive a reload in the same tab through sessionStorage. */
+const visitState = new Map<string, VisitState>();
+const VISIT_KEY = "numeris.visit.";
+
+function readVisit(id: string): VisitState | null {
+  try {
+    const raw = window.sessionStorage.getItem(VISIT_KEY + id);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<VisitState>;
+    if (!value || typeof value !== "object") return null;
+    return {
+      hintOpen: value.hintOpen === true,
+      answerOpen: value.answerOpen === true,
+      revealed:
+        typeof value.revealed === "number" && value.revealed > 0
+          ? value.revealed
+          : 1,
+      zoomOverride:
+        typeof value.zoomOverride === "number" ? value.zoomOverride : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeVisit(id: string, state: VisitState) {
+  visitState.set(id, state);
+  try {
+    window.sessionStorage.setItem(VISIT_KEY + id, JSON.stringify(state));
+  } catch {
+    /* private mode: state stays in memory for the visit */
+  }
+}
 
 async function fetchQuestionKey(id: string): Promise<QuestionKeyFile> {
   const cached = answerCache.get(id);
@@ -212,16 +255,20 @@ function PracticeView({
   const nextQuestion = nextId ? questions[index + 1] ?? null : null;
   const hrefFor = (id: string) => `/q/${id}${variant === "b" ? "?v=b" : ""}`;
 
+  const saved = visitState.get(question.id);
   const [keyData, setKeyData] = useState<QuestionKeyFile | null>(null);
   const [keyStatus, setKeyStatus] = useState<KeyStatus>("idle");
-  const [hintOpen, setHintOpen] = useState(false);
-  const [answerOpen, setAnswerOpen] = useState(false);
-  const [revealed, setRevealed] = useState(1);
-  const [zoomOverride, setZoomOverride] = useState<number | null>(null);
+  const [hintOpen, setHintOpen] = useState(saved?.hintOpen ?? false);
+  const [answerOpen, setAnswerOpen] = useState(saved?.answerOpen ?? false);
+  const [revealed, setRevealed] = useState(saved?.revealed ?? 1);
+  const [zoomOverride, setZoomOverride] = useState<number | null>(
+    saved?.zoomOverride ?? null
+  );
   const zoom = zoomOverride ?? (isPhone ? 1.5 : 1);
   const [announcement, setAnnouncement] = useState("");
-  const [formulaOpen, setFormulaOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [slowLoading, setSlowLoading] = useState(false);
+  const firstSave = useRef(true);
   const mapRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLElement>(null);
 
@@ -264,6 +311,39 @@ function PracticeView({
       });
   };
 
+  /* Returning to this question restores its open hint, answer and zoom, even after a reload. */
+  useEffect(() => {
+    const remembered = visitState.get(question.id) ?? readVisit(question.id);
+    if (remembered) {
+      if (remembered.hintOpen) setHintOpen(true);
+      if (remembered.answerOpen) setAnswerOpen(true);
+      if (remembered.revealed > 1) setRevealed(remembered.revealed);
+      if (remembered.zoomOverride !== null) setZoomOverride(remembered.zoomOverride);
+      if (remembered.answerOpen || remembered.hintOpen) requestKey();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    /* The first run only reads the saved state; later changes are written back. */
+    if (firstSave.current) {
+      firstSave.current = false;
+      return;
+    }
+    writeVisit(question.id, { hintOpen, answerOpen, revealed, zoomOverride });
+  }, [question.id, hintOpen, answerOpen, revealed, zoomOverride]);
+
+  /* Keep the buttons for 300ms, then show loading text if the answer is still out. */
+  useEffect(() => {
+    const isLoading = answerOpen && (keyStatus === "idle" || keyStatus === "loading");
+    if (!isLoading) {
+      setSlowLoading(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowLoading(true), 300);
+    return () => window.clearTimeout(timer);
+  }, [answerOpen, keyStatus]);
+
   const openAnswer = () => {
     setAnswerOpen(true);
     setRevealed(1);
@@ -281,6 +361,12 @@ function PracticeView({
 
   const choose = (outcome: Outcome) => {
     recordOutcome(question.id, outcome);
+    /* Bank, chapter and answer-key pages read the v1 done list. */
+    toggleDone(chapter.slug, question.n, outcome === "got");
+    playSfx(outcome === "got" ? "good" : "soft");
+    if (outcome === "got" && isLast) {
+      window.setTimeout(() => playSfx("finish"), 280);
+    }
     setAnnouncement(
       outcome === "got"
         ? "Saved: Got it. A tick was added to the question."
@@ -307,10 +393,11 @@ function PracticeView({
       }
       if (document.querySelector("dialog[open]")) return;
       const key = event.key.toLowerCase();
-      if (event.key === "ArrowLeft" && prevId) {
+      /* Arrow keys stay put while the answer is open, so it is not lost by a stray press. */
+      if (!answerOpen && event.key === "ArrowLeft" && prevId) {
         event.preventDefault();
         router.push(hrefFor(prevId));
-      } else if (event.key === "ArrowRight" && nextId) {
+      } else if (!answerOpen && event.key === "ArrowRight" && nextId) {
         event.preventDefault();
         router.push(hrefFor(nextId));
       } else if (key === "h") {
@@ -338,19 +425,35 @@ function PracticeView({
           className="btn ghost"
           aria-expanded={hintOpen}
           onClick={toggleHint}
+          data-sfx="paper"
         >
           {hintOpen ? "Hide hint" : "Hint"}
         </button>
-        <button type="button" className="btn" onClick={openAnswer}>
+        <button type="button" className="btn" onClick={openAnswer} data-sfx="paper">
           Show answer
         </button>
       </>
     );
   } else if (keyStatus === "idle" || keyStatus === "loading") {
-    footMain = (
+    footMain = slowLoading ? (
       <span className="pm-state-inline" role="status">
         Loading the answer…
       </span>
+    ) : (
+      <>
+        <button
+          type="button"
+          className="btn ghost"
+          aria-expanded={hintOpen}
+          onClick={toggleHint}
+          data-sfx="paper"
+        >
+          {hintOpen ? "Hide hint" : "Hint"}
+        </button>
+        <button type="button" className="btn" onClick={openAnswer} data-sfx="paper">
+          Show answer
+        </button>
+      </>
     );
   } else if (keyStatus === "error") {
     footMain = (
@@ -361,7 +464,7 @@ function PracticeView({
   } else if (revealed < totalSteps) {
     footMain = (
       <>
-        <button type="button" className="btn" onClick={nextStep}>
+        <button type="button" className="btn" onClick={nextStep} data-sfx="tick">
           Next step
         </button>
         <span className="pm-step-count">
@@ -430,13 +533,6 @@ function PracticeView({
             Keyboard: arrow keys move, H opens the hint, A shows the answer.
           </p>
           <div className="pm-links">
-            <button
-              type="button"
-              className="pm-link"
-              onClick={() => setFormulaOpen(true)}
-            >
-              Formula sheet
-            </button>
             <button
               type="button"
               className="pm-link"
@@ -536,6 +632,7 @@ function PracticeView({
                       type="button"
                       className="pm-textbtn"
                       onClick={() => setHintOpen(false)}
+                      data-sfx="paper"
                     >
                       Hide hint
                     </button>
@@ -577,7 +674,7 @@ function PracticeView({
                 <div className="answer-block pm-answer" role="region" aria-label="Answer">
                   <div className="answer-head">
                     <span>Answer and working</span>
-                    <button type="button" onClick={hideAnswer}>
+                    <button type="button" onClick={hideAnswer} data-sfx="paper">
                       Hide
                     </button>
                   </div>
@@ -672,7 +769,6 @@ function PracticeView({
         )}
       </div>
 
-      <FormulaDialog open={formulaOpen} onClose={() => setFormulaOpen(false)} />
       <ReportDialog
         open={reportOpen}
         onClose={() => setReportOpen(false)}

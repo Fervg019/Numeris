@@ -51,6 +51,11 @@ export function SelfMark({
         onClick={() => onChoose("got")}
       >
         Got it
+        {value === "got" && (
+          <span className="pm-choice-tick" aria-hidden="true">
+            <TickMark />
+          </span>
+        )}
       </button>
       <button
         type="button"
@@ -81,40 +86,6 @@ function useDialog(open: boolean) {
     if (!open && dialog.open) dialog.close();
   }, [open]);
   return ref;
-}
-
-export function FormulaDialog({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
-  const ref = useDialog(open);
-  return (
-    <dialog
-      ref={ref}
-      className="pm-dialog pm-drawer"
-      aria-labelledby="pm-formula-title"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === ref.current) onClose();
-      }}
-    >
-      <div className="pm-dialog-body">
-        <div className="pm-dialog-head">
-          <h2 id="pm-formula-title">Formula sheet</h2>
-          <button type="button" className="btn ghost small" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <p>
-          The formula sheet is not built yet. Close this panel and continue the
-          question.
-        </p>
-      </div>
-    </dialog>
-  );
 }
 
 export function ReportDialog({

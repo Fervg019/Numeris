@@ -143,16 +143,26 @@
   line-height: 1;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, translate 0.16s var(--spring), scale 0.16s var(--spring);
 }
 
 .pm-tile:hover {
   border-color: var(--ink);
   background: var(--accent-soft);
+  translate: 0 -2px;
+  scale: 1.06;
 }
 
 .pm-tile:active {
-  transform: scale(0.94);
+  translate: 0 1px;
+  scale: 0.92;
+  transition-duration: 0.15s, 0.15s, 0.15s, 0.1s, 0.1s;
+}
+
+/* Only a mark changing pops. Moving between questions is a plain state change. */
+.pm-tile.is-got,
+.pm-tile.is-mistake {
+  animation: pm-tile-pop 300ms var(--spring);
 }
 
 .pm-tile.is-got {
@@ -274,7 +284,7 @@
   stroke-linejoin: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: pm-tick-draw 300ms ease-out 80ms forwards;
+  animation: pm-tick-draw 500ms var(--ease-out) 40ms forwards;
 }
 
 .pm-meta-tick {
@@ -289,7 +299,6 @@
   border-left: 3px solid var(--accent);
   border-radius: 0 var(--r) var(--r) 0;
   background: color-mix(in srgb, var(--accent-soft) 55%, var(--sheet));
-  animation: pm-rise 200ms var(--ease-out) both;
 }
 
 .pm-hint-head {
@@ -349,7 +358,6 @@
 
 .pm-answer {
   margin-top: 18px;
-  animation: pm-rise 200ms var(--ease-out) both;
 }
 
 .pm-answer .answer-body {
@@ -390,7 +398,6 @@
   border: 1px solid var(--line-soft);
   border-radius: var(--r);
   background: color-mix(in srgb, var(--bg) 30%, var(--sheet));
-  animation: pm-rise 200ms var(--ease-out) both;
 }
 
 .pm-step-label {
@@ -490,7 +497,7 @@
 .pm-saved {
   font-size: 13px;
   color: var(--muted);
-  animation: pm-fade-in 160ms ease-out both;
+  animation: nx-fade 200ms var(--ease-out) both;
 }
 
 .pm-choices {
@@ -513,20 +520,28 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, translate 0.16s var(--spring), scale 0.16s var(--spring);
+}
+
+/* The small phone tick sits inside the Got it button; desktop keeps the margin tick. */
+.pm-choice-tick {
+  display: none;
 }
 
 .pm-choice:hover {
   background: var(--sheet);
   border-color: var(--ink);
+  translate: 0 -2px;
+  scale: 1.03;
 }
 
 .pm-choice:active {
-  transform: scale(0.96);
+  scale: 0.92;
+  transition-duration: 0.15s, 0.15s, 0.15s, 0.1s, 0.1s;
 }
 
 .pm-choice.is-on {
-  animation: pm-pop 180ms var(--ease-out);
+  animation: pm-pop 320ms var(--spring);
 }
 
 .pm-choice-got.is-on,
@@ -558,7 +573,7 @@
   gap: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line-soft);
-  animation: pm-rise 240ms var(--ease-out) both;
+  animation: pm-rise 320ms var(--spring-soft) both;
 }
 
 .pm-finish-title {
@@ -588,7 +603,7 @@
 .pm-finish-fig path {
   stroke-dasharray: 260;
   stroke-dashoffset: 260;
-  animation: pm-finish-draw 700ms ease-out 100ms forwards;
+  animation: pm-finish-draw 800ms var(--ease-out) 80ms forwards;
 }
 
 /* ---------- dialogs ---------- */
@@ -608,16 +623,12 @@
 }
 
 .pm-dialog[open] {
-  animation: nx-dialog-in 160ms var(--ease-out) both;
-}
-
-.pm-report[open] {
-  animation: nx-dialog-in 160ms var(--ease-out) both;
+  animation: nx-dialog-in 280ms var(--spring) both;
 }
 
 .pm-dialog::backdrop {
   background: rgba(26, 24, 19, 0.45);
-  animation: nx-fade 180ms ease-out both;
+  animation: nx-fade 180ms var(--ease-out) both;
 }
 
 .pm-dialog-body {
@@ -671,45 +682,31 @@
   color: var(--muted);
 }
 
-.pm-drawer {
-  width: min(420px, 100vw);
-  max-width: 100vw;
-  height: 100dvh;
-  max-height: 100dvh;
-  margin: 0 0 0 auto;
-  border: 0;
-  border-left: 1px solid var(--line);
-  border-radius: 0;
-}
-
-.pm-drawer[open] {
-  animation: nx-drawer-in 240ms var(--ease-out) both;
-}
-
-.pm-drawer .pm-dialog-body {
-  padding: 22px;
-}
-
 /* ---------- motion ---------- */
 
+.pm-hint,
+.pm-answer,
+.pm-step {
+  animation: pm-rise 300ms var(--spring-soft) both;
+}
+
 @keyframes pm-rise {
-  from { opacity: 0; transform: translateY(-4px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes pm-pop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.07); }
+  45% { transform: scale(1.16); }
+  72% { transform: scale(0.97); }
   100% { transform: scale(1); }
 }
 
-@keyframes pm-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@keyframes pm-tile-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.24) rotate(-5deg); }
+  70% { transform: scale(0.96) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
 }
 
 @keyframes pm-tick-draw {
@@ -814,6 +811,18 @@
 
   .pm-choice {
     padding: 0 6px;
+    gap: 4px;
+  }
+
+  .pm-choice-tick {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .pm-choice-tick .pm-tick {
+    width: 16px;
+    height: 13px;
+    margin-top: 0;
   }
 
   .pm-saved {
@@ -836,33 +845,5 @@
 
   .pm-dialog-body {
     padding: 18px 16px 20px;
-  }
-}
-
-/* ---------- reduced motion ---------- */
-
-@media (prefers-reduced-motion: reduce) {
-  .pm-tick path,
-  .pm-finish-fig path {
-    stroke-dashoffset: 0;
-    animation: none;
-  }
-
-  .pm-hint,
-  .pm-answer,
-  .pm-step,
-  .pm-saved,
-  .pm-finish,
-  .pm-choice.is-on,
-  .pm-dialog[open],
-  .pm-drawer[open],
-  .pm-report[open],
-  .pm-dialog::backdrop {
-    animation: none;
-  }
-
-  .pm-tile,
-  .pm-choice {
-    transition: none;
   }
 }

@@ -1,14 +1,35 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/nx/ComingSoon";
+import { allChapters } from "@/lib/bank";
+import { Head, Foot } from "@/components/Chrome";
+import { MistakesView } from "@/components/MistakesView";
 
-export const metadata: Metadata = { title: "Mistakes · Numeris 4024" };
+export const metadata: Metadata = { title: "Mistakes · numeris 4024" };
 
 export default function MistakesPage() {
+  const chapters = allChapters().map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    paper: c.paper,
+    questions: c.questions.map((q) => ({ id: q.id, n: q.n, marks: q.marks })),
+  }));
+
   return (
-    <ComingSoon
-      title="Mistakes"
-      body="This page is not built yet. When you mark a question as Partly or Missed in practice, it will wait for you here for a retry."
-      active="mistakes"
-    />
+    <>
+      <Head active="mistakes" />
+      <main>
+        <section className="shell mistakes-head">
+          <p className="eyebrow">Mistakes · Cambridge 4024</p>
+          <h1 className="display small">
+            Retry your <em>mistakes</em>.
+          </h1>
+          <p className="lede">
+            Questions you marked Partly or Missed wait here. Retry one, then
+            mark it again. When you mark it Got it, it leaves this list.
+          </p>
+        </section>
+        <MistakesView chapters={chapters} />
+      </main>
+      <Foot />
+    </>
   );
 }

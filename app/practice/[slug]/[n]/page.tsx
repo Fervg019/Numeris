@@ -27,15 +27,20 @@ export default async function LegacyPracticePage({
   if (!staticExport) redirect(to);
 
   return (
-    <main className="nx nx-stub">
+    <main className="shell lockpage">
       <meta httpEquiv="refresh" content={`0; url=${to}`} />
-      <h1>This question moved</h1>
-      <p>
+      <p className="eyebrow">Old link</p>
+      <h1 className="display small">
+        This question <em>moved</em>.
+      </h1>
+      <p className="lede">
         Question {found.question.n} of {found.chapter.title} now has its own page.
       </p>
-      <Link className="nx-btn nx-btn-primary nx-btn-lg" href={to}>
-        Open question {found.question.n}
-      </Link>
+      <div className="hero-actions">
+        <Link className="btn" href={to}>
+          Open question {found.question.n}
+        </Link>
+      </div>
     </main>
   );
 }

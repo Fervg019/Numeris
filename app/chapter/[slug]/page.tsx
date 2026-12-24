@@ -44,6 +44,7 @@ export default async function ChapterPage({
             blurb: chapter.blurb,
             marks: chapterMarks(chapter),
             questions: chapter.questions.map((q) => ({
+              id: q.id,
               n: q.n,
               marks: q.marks,
             })),

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { progressFor, useProgress } from "@/lib/progress";
+import { CountUp } from "./CountUp";
 
 export type Row = {
   index: number;
@@ -71,20 +72,26 @@ export function BankView({
         <dl className="bank-stats">
           <div>
             <dt>Chapters</dt>
-            <dd>{book.totals.chapters}</dd>
+            <dd>
+              <CountUp id="bank-chapters" value={book.totals.chapters} />
+            </dd>
           </div>
           <div>
             <dt>Questions</dt>
-            <dd>{book.totals.questions}</dd>
+            <dd>
+              <CountUp id="bank-questions" value={book.totals.questions} />
+            </dd>
           </div>
           <div>
             <dt>Marks</dt>
-            <dd>{book.totals.marks.toLocaleString("en-GB")}</dd>
+            <dd>
+              <CountUp id="bank-marks" value={book.totals.marks} />
+            </dd>
           </div>
           <div>
             <dt>Completed</dt>
             <dd>
-              {completed}
+              <CountUp id="bank-completed" value={completed} />
               <span className="muted"> / {book.totals.questions}</span>
             </dd>
           </div>

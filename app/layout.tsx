@@ -6,8 +6,9 @@ import {
   Newsreader,
   STIX_Two_Text,
 } from "next/font/google";
+import { Motion } from "@/components/Motion";
+import { Sound } from "@/components/Sound";
 import "./globals.css";
-import "./nx.css";
 import "./practice.css";
 
 const display = Newsreader({
@@ -48,14 +49,14 @@ const nxMath = STIX_Two_Text({
 });
 
 export const metadata: Metadata = {
-  title: "numeris · O Level Mathematics 4024",
+  title: "numeris · Mathematics from O Level to Further Maths",
   description:
-    "Cambridge O Level Mathematics 4024 topical question bank: Paper 1 and Paper 2 topics set as vector exam sheets, with hints, step-by-step answers and a question map.",
+    "numeris connects O Level Mathematics to Add Maths, A Level Mathematics and A Level Further Maths. O Level is live now; the higher levels are in progress.",
   applicationName: "numeris",
   openGraph: {
-    title: "numeris · O Level Mathematics 4024",
+    title: "numeris · Mathematics from O Level to Further Maths",
     description:
-      "Paper 1 and Paper 2 topics as vector exam sheets, with hints, step-by-step marking and a question map.",
+      "One calm place to practise maths from O Level up to Further Maths. O Level is live now; the higher levels are in progress.",
     type: "website",
     siteName: "numeris",
   },
@@ -65,7 +66,7 @@ export const viewport: Viewport = {
   themeColor: "#f4efe4",
 };
 
-const themeBoot = `try{var l=localStorage.getItem('numeris.level');if(l)document.documentElement.dataset.theme=l;}catch(e){}`;
+const themeBoot = `try{var l=localStorage.getItem('numeris.level');if(l)document.documentElement.dataset.theme=l;}catch(e){}try{var d=document.documentElement;d.classList.add('motion-pending');var go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove('motion-pending');d.classList.add('motion-ready');});});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -78,7 +79,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <Motion />
+        <Sound />
+        {children}
+      </body>
     </html>
   );
 }
