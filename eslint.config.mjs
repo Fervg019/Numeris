@@ -12,6 +12,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated build output and copied site assets are not source code.
+    ".open-next/**",
+    ".wrangler/**",
+    "freebuff-sites-build/**",
+    "freebuff-static/**",
+    "freebuff.open-next.config.ts",
+    "public/**",
+    "data/**",
+    "cache/**",
   ]),
 ]);
 

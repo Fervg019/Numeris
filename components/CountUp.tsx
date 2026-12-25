@@ -25,8 +25,7 @@ export function CountUp({
     if (id) {
       try {
         if (window.sessionStorage.getItem(`numeris.count.${id}`) !== null) {
-          setShown(value);
-          return;
+          return; /* the final value is already shown */
         }
       } catch {
         /* private mode: count again */

@@ -1,4 +1,4 @@
-import { bankTotals } from "@/lib/bank";
+import { allChapters, bankTotals } from "@/lib/bank";
 import { HomeIntro, type PaperSummary } from "@/components/HomeIntro";
 import { Head, Foot } from "@/components/Chrome";
 
@@ -12,12 +12,16 @@ export default function Home() {
       marks: totals.marks,
     } satisfies PaperSummary;
   });
+  const chapters = allChapters().map((chapter) => ({
+    slug: chapter.slug,
+    title: chapter.title,
+  }));
 
   return (
     <>
       <Head active="home" />
-      <main>
-        <HomeIntro papers={papers} />
+      <main id="main" tabIndex={-1}>
+        <HomeIntro papers={papers} chapters={chapters} />
       </main>
       <Foot />
     </>

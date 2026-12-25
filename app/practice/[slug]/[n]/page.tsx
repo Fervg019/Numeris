@@ -27,7 +27,7 @@ export default async function LegacyPracticePage({
   if (!staticExport) redirect(to);
 
   return (
-    <main className="shell lockpage">
+    <main id="main" tabIndex={-1} className="shell lockpage">
       <meta httpEquiv="refresh" content={`0; url=${to}`} />
       <p className="eyebrow">Old link</p>
       <h1 className="display small">
@@ -37,7 +37,7 @@ export default async function LegacyPracticePage({
         Question {found.question.n} of {found.chapter.title} now has its own page.
       </p>
       <div className="hero-actions">
-        <Link className="btn" href={to}>
+        <Link className="btn" href={to} prefetch={false}>
           Open question {found.question.n}
         </Link>
       </div>

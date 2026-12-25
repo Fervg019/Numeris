@@ -8,6 +8,8 @@ import {
   usePracticeProgress,
   type Outcome,
 } from "@/lib/practice-progress";
+import { ResetProgress } from "./ResetProgress";
+import { ShareProgress } from "./ShareProgress";
 
 export type MistakesChapter = {
   slug: string;
@@ -99,6 +101,7 @@ export function MistakesView({ chapters }: { chapters: MistakesChapter[] }) {
                   <Link
                     key={item.id}
                     href={`/q/${item.id}`}
+                    prefetch={false}
                     className="qitem mistakes-item"
                   >
                     <span className="mistakes-left">
@@ -120,6 +123,15 @@ export function MistakesView({ chapters }: { chapters: MistakesChapter[] }) {
           ))}
         </>
       )}
+
+      <ShareProgress
+        chapters={chapters.map((chapter) => ({
+          slug: chapter.slug,
+          title: chapter.title,
+          count: chapter.questions.length,
+        }))}
+      />
+      <ResetProgress />
     </section>
   );
 }

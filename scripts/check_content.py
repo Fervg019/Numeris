@@ -44,11 +44,21 @@ def main():
 
     search_path = os.path.join(PUBLIC, "search-index.json")
     search_entries = None
+    search_ids = set()
     if os.path.isfile(search_path):
-        search_entries = load(search_path).get("questions", [])
-        search_ids = {entry.get("id") for entry in search_entries}
+        search_data = load(search_path)
+        if isinstance(search_data.get("chapters"), list):
+            # Version 2: chapter facts once, then [id, n, marks, text] per question.
+            search_entries = [
+                entry
+                for chapter_entry in search_data["chapters"]
+                for entry in chapter_entry.get("questions", [])
+            ]
+            search_ids = {entry[0] for entry in search_entries if entry}
+        else:
+            search_entries = search_data.get("questions", [])
+            search_ids = {entry.get("id") for entry in search_entries}
     else:
-        search_ids = set()
         fail("public/search-index.json is missing. Run python scripts/build_search_index.py.")
 
     seen_ids = set()

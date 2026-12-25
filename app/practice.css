@@ -569,7 +569,7 @@
 
 .pm-finish {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   padding-top: 12px;
   border-top: 1px solid var(--line-soft);
@@ -626,9 +626,31 @@
   animation: nx-dialog-in 280ms var(--spring) both;
 }
 
+.pm-dialog[open].is-closing {
+  animation: nx-dialog-out 140ms var(--ease) both;
+}
+
 .pm-dialog::backdrop {
   background: rgba(26, 24, 19, 0.45);
   animation: nx-fade 180ms var(--ease-out) both;
+}
+
+html[data-mode="dark"] .pm-dialog::backdrop {
+  background: rgba(4, 5, 3, 0.72);
+}
+
+.pm-dialog[open].is-closing::backdrop {
+  animation: nx-fade-out 140ms var(--ease) both;
+}
+
+@keyframes nx-dialog-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+@keyframes nx-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .pm-dialog-body {
@@ -672,6 +694,10 @@
 }
 
 .pm-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   margin: 14px 0 8px;
 }
 

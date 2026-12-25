@@ -1,23 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { isSoundOn, playSfx, setSoundOn } from "@/lib/sound";
 
-export function SoundToggle() {
-  const [on, setOn] = useState(true);
+function subscribeSound(callback: () => void) {
+  window.addEventListener("numeris-sound", callback);
+  return () => window.removeEventListener("numeris-sound", callback);
+}
 
-  useEffect(() => {
-    setOn(isSoundOn());
-    const sync = () => setOn(isSoundOn());
-    window.addEventListener("numeris-sound", sync);
-    return () => window.removeEventListener("numeris-sound", sync);
-  }, []);
+export function SoundToggle() {
+  const on = useSyncExternalStore(subscribeSound, isSoundOn, () => true);
 
   const toggle = () => {
     const next = !on;
-    if (!next) playSfx("soft");
+    if (!next && on) playSfx("soft");
     setSoundOn(next);
-    setOn(next);
     if (next) playSfx("tick");
   };
 

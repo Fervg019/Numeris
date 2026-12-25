@@ -15,10 +15,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const found = getQuestionById(id);
+  if (!found) return { title: "Question · numeris 4024" };
+  const clean = found.question.text.replace(/\s+/g, " ").trim();
+  const excerpt = clean.length > 130 ? `${clean.slice(0, 127).trimEnd()}…` : clean;
   return {
-    title: found
-      ? `${found.chapter.title} · Question ${found.question.n} · numeris 4024`
-      : "Question · numeris 4024",
+    title: `${found.chapter.title} · Question ${found.question.n} · numeris 4024`,
+    description: excerpt
+      ? `Free O Level Mathematics (4024) practice, ${found.chapter.title}: ${excerpt}`
+      : `Free O Level Mathematics (4024) practice: ${found.chapter.title}, question ${found.question.n}.`,
   };
 }
 
@@ -32,10 +36,17 @@ export default async function QuestionPage({
   if (!found) notFound();
   const { chapter, question, index, prev, next } = found;
 
+  const all = allChapters();
+  const at = all.findIndex((c) => c.slug === chapter.slug);
+  const following = at >= 0 ? all[at + 1] : undefined;
+  const nextChapter = following
+    ? { slug: following.slug, title: following.title }
+    : null;
+
   return (
     <>
-      <Head active="bank" />
-      <main>
+      <Head active="bank" context={chapter.title} />
+      <main id="main" tabIndex={-1}>
         <Practice
           chapter={{
             slug: chapter.slug,
@@ -54,6 +65,7 @@ export default async function QuestionPage({
           prevId={prev?.id ?? null}
           nextId={next?.id ?? null}
           backHref={`/chapter/${chapter.slug}`}
+          nextChapter={nextChapter}
         />
       </main>
       <Foot />

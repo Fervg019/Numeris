@@ -139,7 +139,7 @@ export function BankView({
               ? Math.round((doneCount / r.questions) * 100)
               : 0;
             return (
-              <Link key={r.slug} href={`/chapter/${r.slug}`} className="row ready">
+              <Link key={r.slug} href={`/chapter/${r.slug}`} prefetch={false} className="row ready">
                 <span className="no">{String(r.index).padStart(2, "0")}</span>
                 <span className="name">
                   {r.title}

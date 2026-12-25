@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { progressFor, unlockAt, useProgress } from "@/lib/progress";
+import { isMistake, usePracticeProgress } from "@/lib/practice-progress";
 import { CountUp } from "./CountUp";
 
 type Item = { id: string; n: string; marks: number };
 
 export function ChapterView({
   chapter,
+  nextChapter,
 }: {
   chapter: {
     slug: string;
@@ -18,14 +20,21 @@ export function ChapterView({
     marks: number;
     questions: Item[];
   };
+  nextChapter: { slug: string; title: string } | null;
 }) {
   const store = useProgress();
+  const practice = usePracticeProgress();
 
   const p = progressFor(store, chapter.slug);
   const done = p.done.length;
   const total = chapter.questions.length;
   const gate = unlockAt(total);
   const unlocked = done >= gate;
+  const complete = total > 0 && done === total;
+  const retry = chapter.questions.filter((q) => {
+    const outcome = practice.results[q.id]?.outcome;
+    return outcome ? isMistake(outcome) : false;
+  }).length;
   const firstUndone = chapter.questions.findIndex((q) => !p.done.includes(q.n));
   const start = firstUndone === -1 ? 0 : firstUndone;
 
@@ -54,6 +63,45 @@ export function ChapterView({
 
       <div className="shell chapter-body">
         <div className="chapter-list">
+          {complete && (
+            <div className="chapter-done" role="status">
+              <div className="chapter-done-copy">
+                <p className="chapter-done-kicker">Chapter complete</p>
+                <h2>
+                  You marked all {total} questions as <em>Got it</em>.
+                </h2>
+                <p>
+                  {retry > 0
+                    ? `${retry} ${retry === 1 ? "question is" : "questions are"} still waiting in Mistakes for a retry.`
+                    : "Nothing is waiting in Mistakes for this chapter."}
+                </p>
+              </div>
+              <div className="chapter-done-actions">
+                {retry > 0 && (
+                  <Link className="btn small" href="/mistakes">
+                    Retry mistakes
+                  </Link>
+                )}
+                {nextChapter ? (
+                  <Link
+                    className={`btn small${retry > 0 ? " ghost" : ""}`}
+                    href={`/chapter/${nextChapter.slug}`}
+                    prefetch={false}
+                  >
+                    Next topic: {nextChapter.title} →
+                  </Link>
+                ) : (
+                  <Link
+                    className={`btn small${retry > 0 ? " ghost" : ""}`}
+                    href="/bank"
+                  >
+                    Back to the question bank
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="qlist">
             {chapter.questions.map((q) => {
               const isDone = p.done.includes(q.n);
@@ -61,6 +109,7 @@ export function ChapterView({
                 <Link
                   key={q.n}
                   href={`/q/${q.id}`}
+                  prefetch={false}
                   className={`qitem${isDone ? " is-done" : ""}`}
                 >
                   <span className="qtitle">Question {q.n}</span>
@@ -94,6 +143,7 @@ export function ChapterView({
               className="btn"
               style={{ width: "100%", marginTop: 14 }}
               href={`/q/${chapter.questions[start].id}`}
+              prefetch={false}
             >
               {done === 0
                 ? "Start question 1"
@@ -112,6 +162,7 @@ export function ChapterView({
                   className="btn ghost"
                   style={{ width: "100%", marginTop: 14 }}
                   href={`/chapter/${chapter.slug}/answers`}
+                  prefetch={false}
                 >
                   Open the answer key
                 </Link>

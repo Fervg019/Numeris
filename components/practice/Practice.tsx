@@ -27,7 +27,13 @@ import {
   type Outcome,
   type Result,
 } from "@/lib/practice-progress";
+import { recordDailyMark } from "@/lib/daily";
 import { toggleDone } from "@/lib/progress";
+import {
+  peekNavDirection,
+  resetNavDirection,
+  setNavDirection,
+} from "@/lib/nav-direction";
 import { playSfx } from "@/lib/sound";
 import {
   FinishFigure,
@@ -48,6 +54,7 @@ type Props = {
   prevId: string | null;
   nextId: string | null;
   backHref: string;
+  nextChapter: { slug: string; title: string } | null;
 };
 
 type KeyStatus = "idle" | "loading" | "ready" | "error";
@@ -156,6 +163,7 @@ function QuestionTile({
   return (
     <Link
       href={hrefFor(q.id)}
+      prefetch={false}
       className={tileClass(q, currentId, results)}
       aria-current={q.id === currentId ? "true" : undefined}
       aria-label={tileLabel(q, currentId, results)}
@@ -240,8 +248,11 @@ function PracticeView({
   prevId,
   nextId,
   backHref,
+  nextChapter,
 }: Props) {
   const router = useRouter();
+  /* Read once on mount: "back" when the reader moved to the previous question. */
+  const [navDir] = useState<"fwd" | "back">(() => peekNavDirection());
   const variant = useSyncExternalStore(subscribeLocation, variantFromUrl, () => "a" as const);
   const isPhone = useSyncExternalStore(subscribePhone, phoneFromWindow, () => false);
   const store = usePracticeProgress();
@@ -254,6 +265,14 @@ function PracticeView({
   const isLast = nextId === null;
   const nextQuestion = nextId ? questions[index + 1] ?? null : null;
   const hrefFor = (id: string) => `/q/${id}${variant === "b" ? "?v=b" : ""}`;
+  const chapterDone = questions.filter(
+    (q) => store.results[q.id]?.outcome === "got"
+  ).length;
+  const chapterRetry = questions.filter((q) => {
+    const outcome = store.results[q.id]?.outcome;
+    return outcome ? isMistake(outcome) : false;
+  }).length;
+  const chapterComplete = total > 0 && chapterDone === total;
 
   const saved = visitState.get(question.id);
   const [keyData, setKeyData] = useState<QuestionKeyFile | null>(null);
@@ -277,10 +296,14 @@ function PracticeView({
     [questions]
   );
 
-  /* Remember the reader's place. */
+  /* Remember the reader's place, and clear the one-off move direction. */
   useEffect(() => {
     setLastQuestion(question.id, chapter.slug);
   }, [question.id, chapter.slug]);
+
+  useEffect(() => {
+    resetNavDirection();
+  }, []);
 
   useEffect(() => {
     migrateLegacyChapter(chapter.slug, legacyPairs);
@@ -300,6 +323,7 @@ function PracticeView({
 
   const requestKey = () => {
     if (keyStatus === "loading" || keyStatus === "ready") return;
+    setSlowLoading(false);
     setKeyStatus("loading");
     fetchQuestionKey(question.id)
       .then((data) => {
@@ -312,6 +336,7 @@ function PracticeView({
   };
 
   /* Returning to this question restores its open hint, answer and zoom, even after a reload. */
+  /* eslint-disable react-hooks/set-state-in-effect -- state is restored from sessionStorage after hydration */
   useEffect(() => {
     const remembered = visitState.get(question.id) ?? readVisit(question.id);
     if (remembered) {
@@ -323,6 +348,7 @@ function PracticeView({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     /* The first run only reads the saved state; later changes are written back. */
@@ -333,13 +359,10 @@ function PracticeView({
     writeVisit(question.id, { hintOpen, answerOpen, revealed, zoomOverride });
   }, [question.id, hintOpen, answerOpen, revealed, zoomOverride]);
 
-  /* Keep the buttons for 300ms, then show loading text if the answer is still out. */
+  /* Show loading text only after 300ms, so a fast fetch does not flash it. */
   useEffect(() => {
     const isLoading = answerOpen && (keyStatus === "idle" || keyStatus === "loading");
-    if (!isLoading) {
-      setSlowLoading(false);
-      return;
-    }
+    if (!isLoading) return;
     const timer = window.setTimeout(() => setSlowLoading(true), 300);
     return () => window.clearTimeout(timer);
   }, [answerOpen, keyStatus]);
@@ -361,6 +384,7 @@ function PracticeView({
 
   const choose = (outcome: Outcome) => {
     recordOutcome(question.id, outcome);
+    recordDailyMark(question.id);
     /* Bank, chapter and answer-key pages read the v1 done list. */
     toggleDone(chapter.slug, question.n, outcome === "got");
     playSfx(outcome === "got" ? "good" : "soft");
@@ -396,9 +420,11 @@ function PracticeView({
       /* Arrow keys stay put while the answer is open, so it is not lost by a stray press. */
       if (!answerOpen && event.key === "ArrowLeft" && prevId) {
         event.preventDefault();
+        setNavDirection("back");
         router.push(hrefFor(prevId));
       } else if (!answerOpen && event.key === "ArrowRight" && nextId) {
         event.preventDefault();
+        setNavDirection("fwd");
         router.push(hrefFor(nextId));
       } else if (key === "h") {
         event.preventDefault();
@@ -414,6 +440,24 @@ function PracticeView({
   });
 
   const progressPct = total ? ((index + 1) / total) * 100 : 0;
+  const finishNote =
+    canMark && isLast && result ? (
+      <FinishNote
+        title={chapter.title}
+        slug={chapter.slug}
+        total={total}
+        done={chapterDone}
+        retry={chapterRetry}
+        nextChapter={nextChapter}
+        complete={chapterComplete}
+      />
+    ) : null;
+  const zoomLabel =
+    zoom >= 2
+      ? "Maximum zoom · scroll to see all"
+      : zoom > 1
+        ? "Scroll to see all"
+        : "Question sheet";
 
   /* Actions that sit in the sheet foot, in the order of the work. */
   let footMain: ReactNode = null;
@@ -435,11 +479,8 @@ function PracticeView({
       </>
     );
   } else if (keyStatus === "idle" || keyStatus === "loading") {
-    footMain = slowLoading ? (
-      <span className="pm-state-inline" role="status">
-        Loading the answer…
-      </span>
-    ) : (
+    /* Press feedback is instant: the button says what is happening. */
+    footMain = (
       <>
         <button
           type="button"
@@ -450,16 +491,25 @@ function PracticeView({
         >
           {hintOpen ? "Hide hint" : "Hint"}
         </button>
-        <button type="button" className="btn" onClick={openAnswer} data-sfx="paper">
-          Show answer
+        <button type="button" className="btn" disabled aria-busy="true">
+          Loading answer…
         </button>
       </>
     );
   } else if (keyStatus === "error") {
     footMain = (
-      <span className="pm-state-inline" role="alert">
-        The answer could not load.
-      </span>
+      <>
+        <span className="pm-state-inline" role="alert">
+          The answer could not load.
+        </span>
+        <button
+          type="button"
+          className="btn ghost small"
+          onClick={requestKey}
+        >
+          Try again
+        </button>
+      </>
     );
   } else if (revealed < totalSteps) {
     footMain = (
@@ -492,14 +542,14 @@ function PracticeView({
   }
 
   return (
-    <div className="shell practice" data-layout={layout}>
+    <div className="shell practice" data-layout={layout} data-dir={navDir}>
       <h1 className="sr-only">
         {chapter.title}: Question {question.n}
       </h1>
 
       <div className="practice-top">
         <div className="meta">
-          <Link href={backHref} className="back">
+          <Link href={backHref} prefetch={false} className="back">
             ← {chapter.title}
           </Link>
           <span className="sep" />
@@ -585,23 +635,27 @@ function PracticeView({
             <div className="sheet-main">
               <div className="sheet-tools">
                 <span className="label">
-                  {zoom > 1 ? "Scroll to see all" : "Question sheet"}
+                  {zoomLabel}
                 </span>
                 <div className="zoom" role="group" aria-label="Zoom the question sheet">
                   <button
                     type="button"
-                    onClick={() => changeZoom(zoom - 0.25)}
-                    disabled={zoom <= 1}
-                    aria-label="Zoom out"
+                    onClick={() => zoom > 1 && changeZoom(zoom - 0.25)}
+                    aria-disabled={zoom <= 1}
+                    aria-label={
+                      zoom <= 1 ? "Zoom out (already at 100%)" : "Zoom out"
+                    }
                   >
                     −
                   </button>
                   <span aria-live="polite">{Math.round(zoom * 100)}%</span>
                   <button
                     type="button"
-                    onClick={() => changeZoom(zoom + 0.25)}
-                    disabled={zoom >= 2}
-                    aria-label="Zoom in"
+                    onClick={() => zoom < 2 && changeZoom(zoom + 0.25)}
+                    aria-disabled={zoom >= 2}
+                    aria-label={
+                      zoom >= 2 ? "Zoom in (already at 200%)" : "Zoom in"
+                    }
                   >
                     +
                   </button>
@@ -638,9 +692,11 @@ function PracticeView({
                     </button>
                   </div>
                   {keyStatus === "loading" || keyStatus === "idle" ? (
-                    <p className="pm-state" role="status">
-                      Loading the hint…
-                    </p>
+                    slowLoading ? (
+                      <p className="pm-state" role="status">
+                        Loading the hint…
+                      </p>
+                    ) : null
                   ) : keyStatus === "error" ? (
                     <div className="pm-state" role="alert">
                       <p>The hint could not load. Check your connection, then try again.</p>
@@ -680,9 +736,11 @@ function PracticeView({
                   </div>
                   <div className="answer-body">
                     {keyStatus === "loading" || keyStatus === "idle" ? (
-                      <p className="pm-state" role="status">
-                        Loading the answer…
-                      </p>
+                      slowLoading ? (
+                        <p className="pm-state" role="status">
+                          Loading the answer…
+                        </p>
+                      ) : null
                     ) : keyStatus === "error" ? (
                       <div className="pm-state" role="alert">
                         <p>
@@ -702,7 +760,7 @@ function PracticeView({
                           No worked answer is stored for this question yet. Mark your own
                           work below.
                         </p>
-                        {canMark && isLast && result && <FinishNote title={chapter.title} />}
+                        {finishNote}
                       </>
                     ) : (
                       <>
@@ -723,7 +781,7 @@ function PracticeView({
                             </li>
                           ))}
                         </ol>
-                        {canMark && isLast && result && <FinishNote title={chapter.title} />}
+                        {finishNote}
                       </>
                     )}
                   </div>
@@ -734,18 +792,33 @@ function PracticeView({
                 <div className="pm-foot-main">{footMain}</div>
                 <div className="practice-nav">
                   {prevId ? (
-                    <Link className="btn ghost" href={hrefFor(prevId)}>
+                    <Link
+                      className="btn ghost"
+                      href={hrefFor(prevId)}
+                      prefetch={false}
+                      onClick={() => setNavDirection("back")}
+                    >
                       ← Previous
                     </Link>
                   ) : (
-                    <span className="btn ghost disabled">← Previous</span>
+                    <button type="button" className="btn ghost disabled" disabled>
+                      ← Previous
+                    </button>
                   )}
                   {nextId ? (
-                    <Link className={`btn${answerOpen && result ? "" : " ghost"}`} href={hrefFor(nextId)}>
+                    <Link
+                      className={`btn${answerOpen && result ? "" : " ghost"}`}
+                      href={hrefFor(nextId)}
+                      prefetch={false}
+                    >
                       Next question →
                     </Link>
                   ) : (
-                    <Link className={`btn${answerOpen && result ? "" : " ghost"}`} href={backHref}>
+                    <Link
+                      className={`btn${answerOpen && result ? "" : " ghost"}`}
+                      href={backHref}
+                      prefetch={false}
+                    >
                       Back to {chapter.title}
                     </Link>
                   )}
@@ -782,15 +855,57 @@ function PracticeView({
   );
 }
 
-function FinishNote({ title }: { title: string }) {
+function FinishNote({
+  title,
+  slug,
+  total,
+  done,
+  retry,
+  nextChapter,
+  complete,
+}: {
+  title: string;
+  slug: string;
+  total: number;
+  done: number;
+  retry: number;
+  nextChapter: { slug: string; title: string } | null;
+  complete: boolean;
+}) {
   return (
     <div className="pm-finish">
       <FinishFigure />
-      <div>
-        <p className="pm-finish-title">Last question in {title}.</p>
-        <p className="pm-finish-sub">
-          Go back to the chapter below to pick another topic.
+      <div className="pm-finish-copy">
+        <p className="pm-finish-title">
+          {complete ? `Chapter complete: ${title}.` : `Last question in ${title}.`}
         </p>
+        <p className="pm-finish-sub">
+          {complete
+            ? `You marked all ${total} questions as Got it.`
+            : `You have marked ${done} of ${total} questions as Got it.${
+                retry > 0 ? ` ${retry} to retry.` : ""
+              }`}
+        </p>
+        <div className="pm-finish-actions">
+          <Link className="btn ghost small" href={`/chapter/${slug}`} prefetch={false}>
+            Back to the chapter
+          </Link>
+          {retry > 0 && (
+            <Link className="btn ghost small" href="/mistakes">
+              Retry mistakes
+            </Link>
+          )}
+          {complete && nextChapter && (
+            <Link className="btn small" href={`/chapter/${nextChapter.slug}`} prefetch={false}>
+              Next topic: {nextChapter.title} →
+            </Link>
+          )}
+          {complete && !nextChapter && (
+            <Link className="btn small" href="/bank">
+              Back to the question bank
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

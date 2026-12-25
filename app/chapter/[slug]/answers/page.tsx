@@ -33,8 +33,8 @@ export default async function AnswersPage({
 
   return (
     <>
-      <Head active="bank" />
-      <main>
+      <Head active="bank" context={chapter.title} />
+      <main id="main" tabIndex={-1}>
         <AnswersView
           chapter={{
             slug: chapter.slug,

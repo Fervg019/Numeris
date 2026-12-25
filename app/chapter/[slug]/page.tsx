@@ -31,11 +31,19 @@ export default async function ChapterPage({
   const chapter = getChapter(slug);
   if (!chapter) notFound();
 
+  const all = allChapters();
+  const at = all.findIndex((c) => c.slug === chapter.slug);
+  const following = at >= 0 ? all[at + 1] : undefined;
+  const nextChapter = following
+    ? { slug: following.slug, title: following.title }
+    : null;
+
   return (
     <>
-      <Head active="bank" />
-      <main>
+      <Head active="bank" context={chapter.title} />
+      <main id="main" tabIndex={-1}>
         <ChapterView
+          nextChapter={nextChapter}
           chapter={{
             slug: chapter.slug,
             title: chapter.title,
@@ -55,4 +63,3 @@ export default async function ChapterPage({
     </>
   );
 }
-

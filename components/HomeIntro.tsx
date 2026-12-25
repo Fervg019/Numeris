@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
+import { WaitlistForm } from "./WaitlistForm";
+import { ContinueCard } from "./ContinueCard";
 
 const MR_LETTER_STEP = 28;
 const MR_LINE_OFFSET = 60;
@@ -69,7 +71,7 @@ function buildLevels(totalQuestions: number, totalChapters: number): Level[] {
       name: "O Level Mathematics",
       status: "live",
       statusLabel: "Live now",
-      blurb: `${questions} questions across ${totalChapters} topics. Paper 1 and Paper 2, with hints, step-by-step answers and Mistakes.`,
+      blurb: `Free to use. ${questions} questions across ${totalChapters} topics, Paper 1 and Paper 2, with hints, step-by-step answers and Mistakes.`,
       href: "/bank",
       linkLabel: "Open the O Level bank →",
     },
@@ -113,12 +115,18 @@ const STEPS = [
   },
   {
     no: "03",
-    title: "Mark it and move",
-    body: "Rate yourself: Got it, Partly or Missed. Missed questions wait in Mistakes for a retry, and your place stays saved in this browser.",
+    title: "Mark it and move on",
+    body: "Rate yourself: Got it, Partly or Missed. Partly and Missed questions wait in Mistakes for a retry, and your place stays saved in this browser.",
   },
 ];
 
-export function HomeIntro({ papers }: { papers: PaperSummary[] }) {
+export function HomeIntro({
+  papers,
+  chapters,
+}: {
+  papers: PaperSummary[];
+  chapters: { slug: string; title: string }[];
+}) {
   const totalQuestions = papers.reduce((sum, p) => sum + p.questions, 0);
   const totalChapters = papers.reduce((sum, p) => sum + p.chapters, 0);
   const levels = buildLevels(totalQuestions, totalChapters);
@@ -135,10 +143,10 @@ export function HomeIntro({ papers }: { papers: PaperSummary[] }) {
             </span>
           </h1>
           <p className="lede">
-            numeris connects O Level Mathematics to Add Maths, A Level Mathematics and
-            A Level Further Maths. One quiet place to work through exam-style
-            questions, mark your progress and climb a level at a time. O Level is
-            live now. The higher levels are still being built.
+            O Level Mathematics (4024) is live, and it is free to use: exam-style
+            questions with hints, worked answers and a place to retry your
+            mistakes. Add Maths, A Level Mathematics and A Level Further Maths
+            are next on the same path, still being built.
           </p>
           <div className="hero-actions">
             <Link className="btn" href="/bank">
@@ -152,6 +160,7 @@ export function HomeIntro({ papers }: { papers: PaperSummary[] }) {
             <span><b>{totalQuestions.toLocaleString("en-GB")}</b> O Level questions</span>
             <span><b>{totalChapters}</b> topics</span>
             <span><b>4</b> levels on one path</span>
+            <span><b>Free</b> to use</span>
           </p>
         </div>
 
@@ -185,11 +194,13 @@ export function HomeIntro({ papers }: { papers: PaperSummary[] }) {
         </aside>
       </section>
 
+      <ContinueCard chapters={chapters} totalQuestions={totalQuestions} />
+
       <section className="shell home-section pathway" id="pathway">
         <div className="sect-head" data-reveal>
           <p className="eyebrow">The pathway</p>
           <h2 className="sect">
-            From O Level to <em>Further Maths</em>.
+            Four levels, <em>one path</em>.
           </h2>
           <p className="sect-sub">
             The platform is a work in progress. O Level is live and open. Add
@@ -236,15 +247,36 @@ export function HomeIntro({ papers }: { papers: PaperSummary[] }) {
         </div>
       </section>
 
+      <section className="shell home-section" id="waitlist">
+        <div className="waitlist-card" data-reveal>
+          <div className="waitlist-copy">
+            <p className="eyebrow">Next levels · Waitlist</p>
+            <h2 className="sect">
+              Want Add Maths, A Level or <em>Further</em>?
+            </h2>
+            <p className="sect-sub">
+              They are still being built. Choose a level and leave your email,
+              and we will tell you when it opens. numeris is free, and we will
+              only use your address for that one message.
+            </p>
+            <p className="waitlist-note">
+              See how we handle your email in the{" "}
+              <Link href="/privacy">privacy policy</Link>.
+            </p>
+          </div>
+          <WaitlistForm />
+        </div>
+      </section>
+
       <section className="shell home-section">
         <div className="home-cta" data-reveal>
           <div>
-            <p className="eyebrow">O Level · Live now</p>
+            <p className="eyebrow">O Level · Free · Live now</p>
             <h2>Start with the paper you are on.</h2>
             <p>
               {totalQuestions.toLocaleString("en-GB")} O Level questions across{" "}
-              {totalChapters} topics are ready to practise now. The levels above
-              are on the way.
+              {totalChapters} topics are ready to practise now, free of charge.
+              The levels above are on the way.
             </p>
           </div>
           <Link className="btn on-dark" href="/bank">

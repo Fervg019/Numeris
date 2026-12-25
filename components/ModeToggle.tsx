@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { playSfx } from "@/lib/sound";
 
 type Mode = "light" | "dark";
@@ -20,6 +20,15 @@ function setThemeColor(mode: Mode) {
     ?.setAttribute("content", THEME_COLOR[mode]);
 }
 
+function subscribeMode(callback: () => void) {
+  window.addEventListener("numeris-mode", callback);
+  return () => window.removeEventListener("numeris-mode", callback);
+}
+
+function modeFromDocument(): Mode {
+  return document.documentElement.dataset.mode === "dark" ? "dark" : "light";
+}
+
 function applyMode(mode: Mode) {
   const root = document.documentElement;
   if (mode === "dark") root.dataset.mode = "dark";
@@ -30,17 +39,16 @@ function applyMode(mode: Mode) {
     /* private mode: the choice lasts for this page only */
   }
   setThemeColor(mode);
+  window.dispatchEvent(new Event("numeris-mode"));
 }
 
 export function ModeToggle() {
-  const [mode, setMode] = useState<Mode>("light");
+  const mode = useSyncExternalStore(subscribeMode, modeFromDocument, () => "light" as const);
   const btnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const saved: Mode = document.documentElement.dataset.mode === "dark" ? "dark" : "light";
-    setMode(saved);
-    setThemeColor(saved);
-  }, []);
+    setThemeColor(mode);
+  }, [mode]);
 
   const toggle = () => {
     const next: Mode = mode === "dark" ? "light" : "dark";
@@ -48,11 +56,11 @@ export function ModeToggle() {
 
     const apply = () => {
       applyMode(next);
-      setMode(next);
     };
 
     const doc = document as ViewTransitionDocument;
-    const start = doc.startViewTransition?.bind(doc);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const start = reduce ? undefined : doc.startViewTransition?.bind(doc);
     if (!start) {
       apply();
       return;
@@ -92,8 +100,9 @@ export function ModeToggle() {
       type="button"
       className="mode-toggle"
       onClick={toggle}
-      aria-label={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      title={mode === "dark" ? "Light mode" : "Dark mode"}
+      aria-label="Dark mode"
+      aria-pressed={mode === "dark"}
+      title={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
     >
       <span className="mode-icon mode-icon-sun" aria-hidden="true">
         <svg

@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import {
-  Atkinson_Hyperlegible,
-  Inter,
-  JetBrains_Mono,
-  Newsreader,
-  STIX_Two_Text,
-} from "next/font/google";
+import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
 import { Motion } from "@/components/Motion";
 import { Sound } from "@/components/Sound";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 import "./practice.css";
 
@@ -33,32 +28,38 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-const nxSans = Atkinson_Hyperlegible({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-nx",
-  display: "swap",
-});
-
-const nxMath = STIX_Two_Text({
-  subsets: ["latin"],
-  style: ["normal"],
-  weight: ["400", "700"],
-  variable: "--font-nx-math",
-  display: "swap",
-});
+const title = "numeris · Mathematics from O Level to Further Maths";
+const description =
+  "Practise Cambridge O Level Mathematics (4024) free: exam-style questions with hints, step-by-step answers and mistake retries. Add Maths, A Level and Further Maths are on the way.";
 
 export const metadata: Metadata = {
-  title: "numeris · Mathematics from O Level to Further Maths",
-  description:
-    "numeris connects O Level Mathematics to Add Maths, A Level Mathematics and A Level Further Maths. O Level is live now; the higher levels are in progress.",
+  metadataBase: new URL(SITE.url),
+  title,
+  description,
   applicationName: "numeris",
+  robots: SITE.indexable
+    ? { index: true, follow: true }
+    : { index: false, follow: false, nocache: true },
   openGraph: {
-    title: "numeris · Mathematics from O Level to Further Maths",
-    description:
-      "One calm place to practise maths from O Level up to Further Maths. O Level is live now; the higher levels are in progress.",
+    title,
+    description,
     type: "website",
     siteName: "numeris",
+    url: "/",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "numeris · From O Level to Further. Free O Level Mathematics practice.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/og.png"],
   },
 };
 
@@ -69,7 +70,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       data-theme="o"
-      className={`${display.variable} ${body.variable} ${mono.variable} ${nxSans.variable} ${nxMath.variable}`}
+      className={`${display.variable} ${body.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

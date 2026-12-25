@@ -22,6 +22,8 @@ export function AnswersView({
   const store = useProgress();
   const [key, setKey] = useState<KeyFile | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [slowLoading, setSlowLoading] = useState(false);
 
   const p = progressFor(store, chapter.slug);
   const done = p.done.length;
@@ -29,7 +31,7 @@ export function AnswersView({
   const unlocked = done >= gate;
 
   useEffect(() => {
-    if (!unlocked || key !== null) return;
+    if (!unlocked || key !== null || failed) return;
     let live = true;
     fetch(`/answers/${chapter.slug}.json`)
       .then((res) => {
@@ -45,7 +47,20 @@ export function AnswersView({
     return () => {
       live = false;
     };
-  }, [unlocked, key, chapter.slug]);
+  }, [unlocked, key, chapter.slug, failed, attempt]);
+
+  /* The loading note waits 300ms, so a quick fetch does not flash it. */
+  useEffect(() => {
+    if (key !== null || failed || !unlocked) return;
+    const timer = window.setTimeout(() => setSlowLoading(true), 300);
+    return () => window.clearTimeout(timer);
+  }, [key, failed, unlocked, attempt]);
+
+  const retry = () => {
+    setFailed(false);
+    setSlowLoading(false);
+    setAttempt((value) => value + 1);
+  };
 
   if (!unlocked) {
     return (
@@ -68,7 +83,7 @@ export function AnswersView({
           ))}
         </div>
         <div className="hero-actions">
-          <Link className="btn" href={`/chapter/${chapter.slug}`}>
+          <Link className="btn" href={`/chapter/${chapter.slug}`} prefetch={false}>
             Back to the chapter
           </Link>
         </div>
@@ -80,7 +95,7 @@ export function AnswersView({
     <>
       <header className="shell chapter-head">
         <div className="kicker">
-          <Link href={`/chapter/${chapter.slug}`} className="kicker-link">
+          <Link href={`/chapter/${chapter.slug}`} prefetch={false} className="kicker-link">
             ← Back to chapter
           </Link>
           <span className="mono faint">
@@ -102,13 +117,20 @@ export function AnswersView({
 
       <section className="shell key-list">
         {failed && (
-          <p className="scheme">
-            The answer key could not be loaded. Check your connection and reload
-            the page.
-          </p>
+          <div className="scheme key-error" role="alert">
+            <p>
+              The answer key could not load. Check your connection, then try
+              again.
+            </p>
+            <button type="button" className="btn ghost small" onClick={retry}>
+              Try again
+            </button>
+          </div>
         )}
-        {!failed && key === null && (
-          <p className="scheme">Loading the answer key…</p>
+        {!failed && key === null && slowLoading && (
+          <p className="scheme" role="status">
+            Loading the answer key…
+          </p>
         )}
         {key !== null &&
           chapter.questions.map((q, i) => {
@@ -130,7 +152,7 @@ export function AnswersView({
                 </summary>
                 <div className="key-body">
                   <div className="key-head">
-                    <Link href={`/q/${q.id}`}>
+                    <Link href={`/q/${q.id}`} prefetch={false}>
                       Open question {q.n} →
                     </Link>
                   </div>

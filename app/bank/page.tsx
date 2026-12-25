@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   allChapters,
   bankTotals,
@@ -6,6 +7,12 @@ import {
 } from "@/lib/bank";
 import { BankView, type Book } from "@/components/BankView";
 import { Head, Foot } from "@/components/Chrome";
+
+export const metadata: Metadata = {
+  title: "Question bank · numeris 4024",
+  description:
+    "Browse Cambridge O Level Mathematics (4024) by paper and chapter. Free practice with hints, worked answers and mistake retries.",
+};
 
 function bookOf(chapters: Chapter[]): Book {
   return {
@@ -28,7 +35,7 @@ export default function BankPage() {
   return (
     <>
       <Head active="bank" />
-      <main>
+      <main id="main" tabIndex={-1}>
         <BankView
           paper1={bookOf(chapters.filter((c) => c.paper === 1))}
           paper2={bookOf(chapters.filter((c) => c.paper === 2))}

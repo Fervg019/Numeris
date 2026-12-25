@@ -14,15 +14,54 @@ type SearchItem = {
   text: string;
 };
 
+type IndexChapter = {
+  slug: string;
+  title: string;
+  paper: 1 | 2;
+  blurb: string;
+  questions: [string, string, number, string][];
+};
+
+type IndexFile = {
+  version?: number;
+  chapters?: IndexChapter[];
+  questions?: SearchItem[];
+};
+
+/* Each question keeps its pre-built, lower-case search text. */
+type SearchDoc = SearchItem & { hay: string };
+
 type Status = "loading" | "ready" | "error";
 
 const LIMIT = 80;
+const MAX_QUERY = 80;
+
+const SUPERSCRIPT: Record<string, string> = {
+  "⁰": "0",
+  "¹": "1",
+  "²": "2",
+  "³": "3",
+  "⁴": "4",
+  "⁵": "5",
+  "⁶": "6",
+  "⁷": "7",
+  "⁸": "8",
+  "⁹": "9",
+};
+
+/* So "x²", "x^2" and "x2" all find the same questions. */
+function normaliseMath(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/√/g, " sqrt ")
+    .replace(/\^\{?\s*(\d+)\s*\}?/g, "$1")
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (ch) => SUPERSCRIPT[ch] ?? ch);
+}
 
 function tokensOf(query: string) {
-  return query
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((token) => token.length >= 2);
+  return normaliseMath(query)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((token) => token.length >= 2 || /[^\x00-\x7F]/.test(token));
 }
 
 function subscribeLocation(callback: () => void) {
@@ -38,21 +77,50 @@ export function SearchView() {
   const urlQuery = useSyncExternalStore(subscribeLocation, queryFromUrl, () => "");
   /* The draft keeps what the reader typed, so spaces are not lost. */
   const [draft, setDraft] = useState<string | null>(null);
-  const query = draft ?? urlQuery;
-  const [items, setItems] = useState<SearchItem[]>([]);
+  const query = draft ?? urlQuery.slice(0, MAX_QUERY);
+  const [items, setItems] = useState<SearchDoc[]>([]);
   const [status, setStatus] = useState<Status>("loading");
   const [attempt, setAttempt] = useState(0);
+  const [slowLoading, setSlowLoading] = useState(false);
 
   useEffect(() => {
     let live = true;
     fetch("/search-index.json")
       .then((res) => {
         if (!res.ok) throw new Error(`Search list returned ${res.status}`);
-        return res.json() as Promise<{ questions: SearchItem[] }>;
+        return res.json() as Promise<IndexFile>;
       })
       .then((data) => {
         if (!live) return;
-        setItems(data.questions ?? []);
+        const flat: SearchItem[] = [];
+        if (Array.isArray(data.chapters)) {
+          for (const chapter of data.chapters) {
+            for (const q of chapter.questions) {
+              flat.push({
+                id: q[0],
+                n: q[1],
+                slug: chapter.slug,
+                chapter: chapter.title,
+                paper: chapter.paper,
+                marks: q[2],
+                blurb: chapter.blurb,
+                text: q[3],
+              });
+            }
+          }
+        } else if (Array.isArray(data.questions)) {
+          flat.push(...data.questions);
+        }
+        setItems(
+          flat.map((item) => ({
+            ...item,
+            hay: normaliseMath(
+              `${item.chapter} ${item.slug.replace(/-/g, " ")} ${item.blurb} question ${
+                item.n
+              } ${item.text}`
+            ),
+          }))
+        );
         setStatus("ready");
       })
       .catch(() => {
@@ -63,6 +131,13 @@ export function SearchView() {
     };
   }, [attempt]);
 
+  /* Keep loading text off screen for the first 300ms, so a fast load does not flash. */
+  useEffect(() => {
+    if (status !== "loading") return;
+    const timer = window.setTimeout(() => setSlowLoading(true), 300);
+    return () => window.clearTimeout(timer);
+  }, [status, attempt]);
+
   /* A back or forward move replaces the typed draft with the URL value. */
   useEffect(() => {
     const onPop = () => setDraft(null);
@@ -71,8 +146,9 @@ export function SearchView() {
   }, []);
 
   const changeQuery = (value: string) => {
-    setDraft(value);
-    const trimmed = value.trim();
+    const next = value.slice(0, MAX_QUERY);
+    setDraft(next);
+    const trimmed = next.trim();
     window.history.replaceState(
       null,
       "",
@@ -81,6 +157,7 @@ export function SearchView() {
   };
 
   const retry = () => {
+    setSlowLoading(false);
     setStatus("loading");
     setAttempt((value) => value + 1);
   };
@@ -88,17 +165,28 @@ export function SearchView() {
   const { list, total } = useMemo(() => {
     const tokens = tokensOf(query);
     if (status !== "ready" || tokens.length === 0) return { list: [], total: 0 };
-    const matches = items.filter((item) => {
-      const haystack = `${item.chapter} ${item.slug.replace(/-/g, " ")} ${item.blurb} question ${
-        item.n
-      } ${item.text}`.toLowerCase();
-      return tokens.every((token) => haystack.includes(token));
-    });
+    const matches = items.filter((item) =>
+      tokens.every((token) => item.hay.includes(token))
+    );
     return { list: matches.slice(0, LIMIT), total: matches.length };
   }, [items, query, status]);
 
   const trimmed = query.trim();
   const searching = tokensOf(query).length > 0;
+
+  /* One small live message for screen readers instead of the whole result list. */
+  const announce =
+    status === "loading"
+      ? slowLoading
+        ? "Loading the search list."
+        : ""
+      : status === "error"
+        ? ""
+        : !searching
+          ? ""
+          : total === 0
+            ? "No questions match."
+            : `${total} ${total === 1 ? "question matches" : "questions match"}.`;
 
   return (
     <>
@@ -107,7 +195,7 @@ export function SearchView() {
         <h1 className="display small">
           Find a <em>question</em>.
         </h1>
-        <p className="lede">
+        <p className="lede" id="search-hint">
           Type a word or phrase from a question. Search looks in the question
           text, the chapter name and description, and the question number.
         </p>
@@ -127,15 +215,18 @@ export function SearchView() {
             onChange={(event) => changeQuery(event.target.value)}
             placeholder="For example: quadratic, probability, standard form"
             autoComplete="off"
+            maxLength={MAX_QUERY}
+            aria-describedby="search-hint"
           />
         </form>
       </section>
 
-      <section className="shell search-results" aria-live="polite">
-        {status === "loading" && (
-          <p className="search-status" role="status">
-            Loading the search list…
-          </p>
+      <section className="shell search-results">
+        <p className="sr-only" role="status" aria-live="polite">
+          {announce}
+        </p>
+        {status === "loading" && slowLoading && (
+          <p className="search-status">Loading the search list…</p>
         )}
         {status === "error" && (
           <div className="search-status" role="alert">
@@ -147,8 +238,8 @@ export function SearchView() {
         )}
         {status === "ready" && !searching && (
           <p className="search-status">
-            Search all {items.length} questions. Some symbols and diagrams are
-            not in the text.
+            Search all {items.length} questions. Maths symbols such as x², π and
+            √ work too. Some diagrams are not in the text.
           </p>
         )}
         {status === "ready" && searching && total === 0 && (
@@ -167,7 +258,7 @@ export function SearchView() {
             </p>
             <div className="qlist">
               {list.map((item) => (
-                <Link key={item.id} href={`/q/${item.id}`} className="qitem">
+                <Link key={item.id} href={`/q/${item.id}`} prefetch={false} className="qitem">
                   <span className="qtitle">Question {item.n}</span>
                   <span className="qmeta">
                     <span className="search-chapter">

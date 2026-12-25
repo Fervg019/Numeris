@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Outcome } from "@/lib/practice-progress";
 
@@ -101,16 +102,43 @@ export function ReportDialog({
 }) {
   const ref = useDialog(open);
   const [copy, setCopy] = useState<"idle" | "ok" | "fail">("idle");
+  const [closing, setClosing] = useState(false);
+  const closeTimer = useRef<number | null>(null);
+  const copyTimer = useRef<number | null>(null);
 
-  const handleClose = () => {
+  useEffect(
+    () => () => {
+      if (closeTimer.current) window.clearTimeout(closeTimer.current);
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+    },
+    []
+  );
+
+  const resetCopy = () => {
+    if (copyTimer.current) {
+      window.clearTimeout(copyTimer.current);
+      copyTimer.current = null;
+    }
     setCopy("idle");
-    onClose();
+  };
+
+  /* Fast close: play a short exit, then close the dialog. */
+  const requestClose = () => {
+    if (closing) return;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => {
+      resetCopy();
+      setClosing(false);
+      onClose();
+    }, 140);
   };
 
   const copyId = async () => {
     try {
       await navigator.clipboard.writeText(questionId);
       setCopy("ok");
+      if (copyTimer.current) window.clearTimeout(copyTimer.current);
+      copyTimer.current = window.setTimeout(() => setCopy("idle"), 2000);
     } catch {
       setCopy("fail");
     }
@@ -119,33 +147,47 @@ export function ReportDialog({
   return (
     <dialog
       ref={ref}
-      className="pm-dialog pm-report"
+      className={`pm-dialog pm-report${closing ? " is-closing" : ""}`}
       aria-labelledby="pm-report-title"
-      onClose={handleClose}
+      onCancel={(event) => {
+        event.preventDefault();
+        requestClose();
+      }}
       onClick={(event) => {
-        if (event.target === ref.current) handleClose();
+        if (event.target === ref.current) requestClose();
       }}
     >
       <div className="pm-dialog-body">
         <div className="pm-dialog-head">
           <h2 id="pm-report-title">Report a problem</h2>
-          <button type="button" className="btn ghost small" onClick={handleClose}>
+          <button type="button" className="btn ghost small" onClick={requestClose}>
             Close
           </button>
         </div>
         <p>
-          Question {questionN} has the ID below. Copy the ID and tell your
-          teacher what is wrong with the question or the answer.
+          Question {questionN} has the ID below. Copy it, then send it to us on
+          the contact page or tell your teacher or tutor what is wrong with the
+          question or the answer.
         </p>
         <p className="pm-report-id">{questionId}</p>
         <div className="pm-dialog-actions">
           <button type="button" className="btn small" onClick={copyId}>
-            Copy question ID
-          </button>
+            {copy === "ok"
+              ? "Copied"
+              : copy === "fail"
+                ? "Try copy again"
+                : "Copy question ID"}
+          </button>{" "}
+          <Link
+            className="btn ghost small"
+            href={`/contact?question=${encodeURIComponent(questionId)}`}
+          >
+            Use the contact page
+          </Link>
         </div>
         <p className="pm-report-status" role="status" aria-live="polite">
           {copy === "ok"
-            ? "Copied. Send it to your teacher with a note about the problem."
+            ? "Copied. Send it to us on the contact page, or give it to your teacher or tutor."
             : copy === "fail"
               ? "Could not copy. Select the ID above and copy it."
               : ""}

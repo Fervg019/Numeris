@@ -3,7 +3,11 @@ import { allChapters } from "@/lib/bank";
 import { Head, Foot } from "@/components/Chrome";
 import { MistakesView } from "@/components/MistakesView";
 
-export const metadata: Metadata = { title: "Mistakes · numeris 4024" };
+export const metadata: Metadata = {
+  title: "Mistakes · numeris 4024",
+  description:
+    "Retry the O Level Mathematics questions you marked Partly or Missed. Mark them Got it to clear them from the list.",
+};
 
 export default function MistakesPage() {
   const chapters = allChapters().map((c) => ({
@@ -16,7 +20,7 @@ export default function MistakesPage() {
   return (
     <>
       <Head active="mistakes" />
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="shell mistakes-head">
           <p className="eyebrow">Mistakes · Cambridge 4024</p>
           <h1 className="display small">

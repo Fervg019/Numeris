@@ -1,14 +1,15 @@
 """Build the search list the /search page loads.
 
 Output: public/search-index.json
-    {"version": 1, "questions": [
-        {"id": "...", "n": "5", "slug": "algebra", "chapter": "Algebra",
-         "paper": 1, "marks": 3, "blurb": "...", "text": "..."}
+    {"version": 2, "chapters": [
+        {"slug": "number", "title": "Number", "paper": 1, "blurb": "...",
+         "questions": [["num-0001", "1", 2, "question text"], ...]}
     ]}
 
-The search page matches words from the question text, the chapter title and
-blurb, and the question number, and shows only the chapter, question number and
-marks. The extracted text is not shown in the result list.
+Chapter facts are stored once per chapter, not once per question, so the file
+is about 60% smaller than the old one-question-per-object list. The search page
+matches words from the question text, the chapter title and blurb, and the
+question number, and shows only the chapter, question number and marks.
 
 Run after scripts/build_meta.py.
 
@@ -53,13 +54,17 @@ CHAPTERS = [
 ]
 
 
+def clean(value):
+    return " ".join((value or "").split())
+
+
 def main():
     if not os.path.isfile(META_IDS):
         raise SystemExit("data/meta/ids.json not found. Run python scripts/build_meta.py first.")
     with open(META_IDS, encoding="utf-8") as f:
         ids_data = json.load(f)["chapters"]
 
-    entries = []
+    chapters = []
     for bank_name, slug in CHAPTERS:
         with open(os.path.join(BANKS[bank_name], slug + ".json"), encoding="utf-8") as f:
             chapter = json.load(f)
@@ -69,24 +74,34 @@ def main():
             raise SystemExit(
                 f"Ids for {slug} are out of date. Run python scripts/build_meta.py."
             )
+        rows = []
         for i, question in enumerate(questions):
-            entries.append(
-                {
-                    "id": ids[i],
-                    "n": str(question.get("n", "")),
-                    "slug": slug,
-                    "chapter": chapter["title"],
-                    "paper": 1 if bank_name == "bank" else 2,
-                    "marks": int(question.get("marks") or 0),
-                    "blurb": (chapter.get("blurb") or "").strip(),
-                    "text": (question.get("text") or "").strip(),
-                }
+            rows.append(
+                [
+                    ids[i],
+                    str(question.get("n", "")),
+                    int(question.get("marks") or 0),
+                    clean(question.get("text")),
+                ]
             )
+        chapters.append(
+            {
+                "slug": slug,
+                "title": chapter["title"],
+                "paper": 1 if bank_name == "bank" else 2,
+                "blurb": clean(chapter.get("blurb")),
+                "questions": rows,
+            }
+        )
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({"version": 1, "questions": entries}, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(entries)} questions written to public/search-index.json ({os.path.getsize(OUT) / 1024:.0f} KB)")
+        json.dump({"version": 2, "chapters": chapters}, f, ensure_ascii=False, separators=(",", ":"))
+    count = sum(len(chapter["questions"]) for chapter in chapters)
+    print(
+        f"{count} questions in {len(chapters)} chapters written to "
+        f"public/search-index.json ({os.path.getsize(OUT) / 1024:.0f} KB)"
+    )
 
 
 if __name__ == "__main__":
