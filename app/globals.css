@@ -2133,7 +2133,16 @@ h1 em, h2 em, h3 em, .display em, h2.sect em, .continue-copy h2 em {
   user-select: none;
   opacity: 0.35;
 }
-.waitlist-glyphs .hero-glyph { color: var(--ink); }
+ .waitlist-glyphs .waitlist-glyph { color: var(--ink); }
+.waitlist-glyph {
+  position: absolute;
+  font-family: var(--font-display);
+  font-style: italic;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0.28;
+}
 .home-waitlist .waitlist-card { position: relative; z-index: 1; }
 .try-head {
   display: flex;

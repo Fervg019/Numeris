@@ -19,7 +19,7 @@ export function HomeIntro({
           {HERO_GLYPHS.map((glyph, i) => (
             <span
               key={glyph.t + i}
-              className="hero-glyph"
+              className="waitlist-glyph"
               style={{ left: glyph.left, top: glyph.top, fontSize: glyph.size }}
             >
               {glyph.t}
