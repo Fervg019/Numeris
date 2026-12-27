@@ -990,27 +990,6 @@ export function LevelShowcase({
               settledRef.current = 0;
               clearTheme();
             },
-            onScrubComplete: (self) => {
-              if (!self.isActive) return;
-              const q = Math.max(0, Math.min(1, self.progress));
-              const pos = q * MAX;
-              const settled = settledRef.current;
-              const TURN = 0.12;
-              let target = settled;
-              if (pos > settled + TURN) {
-                target = Math.min(MAX, Math.max(settled + 1, Math.round(pos)));
-              } else if (pos < settled - TURN) {
-                target = Math.max(0, Math.min(settled - 1, Math.round(pos)));
-              }
-              const exact = target / MAX;
-              if (Math.abs(q - exact) < 0.004) {
-                settledRef.current = target;
-                return;
-              }
-              const top = section.getBoundingClientRect().top + window.scrollY;
-              settledRef.current = target;
-              scrollPageTo(top + exact * getDist(), { duration: 0.75 });
-            },
           },
         });
 
