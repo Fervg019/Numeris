@@ -15,6 +15,7 @@ export default function AboutPage() {
   const totalChapters = bankTotals(1).chapters + bankTotals(2).chapters;
 
   return (
+    /* test design review */
     <PageShell
       eyebrow="About · numeris"
       title="About"
