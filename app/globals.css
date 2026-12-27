@@ -2371,6 +2371,8 @@ h1 em, h2 em, h3 em, .display em, h2.sect em, .continue-copy h2 em {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
+  padding-top: 0.12em;
+  margin-top: -0.12em;
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
 }
