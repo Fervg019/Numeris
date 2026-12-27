@@ -1,32 +1,33 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
-import { motion, type Variants } from "framer-motion";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { LevelShowcase } from "./LevelShowcase";
 import { BOTTOM_EQUATIONS, HERO_GLYPHS } from "@/lib/glyphs";
 import { WaitlistForm } from "./WaitlistForm";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
-
-const STAGGER: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
-};
-
-const REVEAL: Variants = {
-  hidden: { opacity: 0, y: 22 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-};
-
 const ROWS = [BOTTOM_EQUATIONS.slice(0, 4), BOTTOM_EQUATIONS.slice(4, 8)];
 
-function Equations({ items }: { items: typeof BOTTOM_EQUATIONS }) {
+const easeOut = (v: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
+
+function Equations({
+  items,
+  opacity,
+  y,
+}: {
+  items: typeof BOTTOM_EQUATIONS;
+  opacity: MotionValue<number>;
+  y: MotionValue<number>;
+}) {
   return (
-    <motion.div className="waitlist-equations" variants={STAGGER} aria-hidden="true">
+    <motion.div
+      className="waitlist-equations"
+      style={{ opacity, y }}
+      aria-hidden="true"
+    >
       {items.map((eq, i) => (
-        <motion.span key={eq.t + i} variants={REVEAL}>
-          {eq.t}
-        </motion.span>
+        <span key={eq.t + i}>{eq.t}</span>
       ))}
     </motion.div>
   );
@@ -39,17 +40,30 @@ export function HomeIntro({
   totalQuestions: number;
   totalChapters: number;
 }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "start 0.55"],
+  });
+
+  const enter = useTransform(scrollYProgress, easeOut);
+  const enterLate = useTransform(scrollYProgress, (v) => easeOut((v - 0.12) / 0.88));
+
+  const topOpacity = useTransform(enter, [0, 1], [0.8, 1]);
+  const topY = useTransform(enter, [0, 1], [12, 0]);
+  const cardOpacity = useTransform(enter, [0, 1], [0.86, 1]);
+  const cardY = useTransform(enter, [0, 1], [16, 0]);
+  const bottomOpacity = useTransform(enterLate, [0, 1], [0.78, 1]);
+  const bottomY = useTransform(enterLate, [0, 1], [12, 0]);
+
   return (
     <>
       <LevelShowcase totalQuestions={totalQuestions} totalChapters={totalChapters} />
 
       <motion.section
+        ref={sectionRef}
         className="shell home-waitlist"
         id="waitlist"
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.15 }}
-        variants={STAGGER}
       >
         <div className="waitlist-glyphs" aria-hidden="true">
           {HERO_GLYPHS.map((glyph, i) => (
@@ -63,9 +77,12 @@ export function HomeIntro({
           ))}
         </div>
 
-        <Equations items={ROWS[0]} />
+        <Equations items={ROWS[0]} opacity={topOpacity} y={topY} />
 
-        <motion.div className="waitlist-card" variants={REVEAL}>
+        <motion.div
+          className="waitlist-card"
+          style={{ opacity: cardOpacity, y: cardY }}
+        >
           <div className="waitlist-copy">
             <h2 className="sect">Waiting for another level?</h2>
             <p className="sect-sub">
@@ -77,7 +94,7 @@ export function HomeIntro({
           <WaitlistForm />
         </motion.div>
 
-        <Equations items={ROWS[1]} />
+        <Equations items={ROWS[1]} opacity={bottomOpacity} y={bottomY} />
       </motion.section>
     </>
   );
