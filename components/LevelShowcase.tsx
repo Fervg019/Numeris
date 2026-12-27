@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
 } from "react";
 import {
   MotionConfig,
@@ -376,10 +377,15 @@ function Hero({
   });
   const copyY = useTransform(scrollYProgress, [0, 1], [0, 80]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.05]);
+  const orbitRotate = useTransform(scrollYProgress, [0, 1], [0, 360]);
 
   return (
     <section className="hero" ref={heroRef} aria-label="Welcome to Numeris">
-      <motion.div className="hero-orbit" aria-hidden="true">
+      <motion.div
+        className="hero-orbit"
+        aria-hidden="true"
+        style={{ rotate: orbitRotate }}
+      >
         <svg viewBox="0 0 720 720" fill="none">
           <circle className="o-ring" cx="360" cy="360" r="352" />
           <circle className="o-ring" cx="360" cy="360" r="286" />
@@ -543,6 +549,105 @@ function Emblem({ kind }: { kind: Level["emblem"] }) {
   );
 }
 
+/* --------------------------------------------- floating symbols, by level */
+
+type SymbolSpec = {
+  t: string;
+  left: number;
+  top: number;
+  size: string;
+  drift: number;
+  rot: number;
+  dur: number;
+  tint?: "accent";
+};
+
+/* The symbols grow denser and more advanced at every level. */
+const SYMBOLS: Record<LevelKey, SymbolSpec[]> = {
+  o: [
+    { t: "π", left: 5, top: 14, size: "clamp(28px, 3.4vw, 54px)", drift: 18, rot: 10, dur: 9 },
+    { t: "x²", left: 89, top: 20, size: "clamp(22px, 2.6vw, 40px)", drift: 15, rot: -8, dur: 10 },
+    { t: "+", left: 88, top: 66, size: "clamp(26px, 3vw, 46px)", drift: 14, rot: 12, dur: 8.5 },
+    { t: "√x", left: 6, top: 72, size: "clamp(24px, 2.8vw, 44px)", drift: 16, rot: -9, dur: 11 },
+    { t: "a² + b² = c²", left: 9, top: 89, size: "clamp(13px, 1.2vw, 17px)", drift: 10, rot: 3, dur: 12 },
+    { t: "θ", left: 70, top: 7, size: "clamp(18px, 2vw, 30px)", drift: 12, rot: 8, dur: 9.5 },
+    { t: "÷", left: 42, top: 92, size: "clamp(20px, 2.2vw, 34px)", drift: 12, rot: -6, dur: 10.5 },
+    { t: "%", left: 27, top: 9, size: "clamp(16px, 1.8vw, 26px)", drift: 10, rot: 9, dur: 9 },
+    { t: "3.14", left: 93, top: 42, size: "clamp(13px, 1.3vw, 19px)", drift: 12, rot: -4, dur: 11 },
+  ],
+  add: [
+    { t: "log₂ x", left: 4, top: 12, size: "clamp(16px, 1.8vw, 28px)", drift: 16, rot: -6, dur: 10 },
+    { t: "sin θ", left: 84, top: 9, size: "clamp(18px, 2vw, 32px)", drift: 16, rot: 8, dur: 9.5, tint: "accent" },
+    { t: "aⁿ", left: 11, top: 66, size: "clamp(22px, 2.4vw, 38px)", drift: 14, rot: 9, dur: 11 },
+    { t: "√(b² − 4ac)", left: 60, top: 91, size: "clamp(13px, 1.3vw, 19px)", drift: 12, rot: -3, dur: 12 },
+    { t: "tan⁻¹ x", left: 81, top: 80, size: "clamp(15px, 1.6vw, 24px)", drift: 14, rot: 5, dur: 10.5 },
+    { t: "Σ", left: 90, top: 40, size: "clamp(26px, 3vw, 46px)", drift: 18, rot: -8, dur: 9, tint: "accent" },
+    { t: "ln x", left: 22, top: 92, size: "clamp(16px, 1.7vw, 26px)", drift: 12, rot: 4, dur: 11.5 },
+    { t: "|v|", left: 47, top: 8, size: "clamp(16px, 1.8vw, 26px)", drift: 12, rot: -7, dur: 9 },
+    { t: "cos θ", left: 5, top: 40, size: "clamp(15px, 1.6vw, 24px)", drift: 14, rot: 6, dur: 10 },
+    { t: "2ˣ", left: 70, top: 16, size: "clamp(16px, 1.8vw, 28px)", drift: 14, rot: -5, dur: 10.5 },
+    { t: "°", left: 34, top: 86, size: "clamp(18px, 2vw, 30px)", drift: 12, rot: 10, dur: 9.5 },
+  ],
+  a: [
+    { t: "dy/dx", left: 4, top: 11, size: "clamp(20px, 2.4vw, 38px)", drift: 16, rot: -6, dur: 10, tint: "accent" },
+    { t: "∫ x² dx", left: 76, top: 8, size: "clamp(18px, 2vw, 32px)", drift: 16, rot: 7, dur: 9.5 },
+    { t: "lim(x→0) sin x / x", left: 44, top: 92, size: "clamp(12px, 1.2vw, 17px)", drift: 12, rot: -3, dur: 12 },
+    { t: "Σ n²", left: 88, top: 34, size: "clamp(18px, 2vw, 32px)", drift: 16, rot: -8, dur: 10 },
+    { t: "eˣ", left: 4, top: 56, size: "clamp(22px, 2.4vw, 38px)", drift: 14, rot: 8, dur: 11 },
+    { t: "∫₀¹ x dx", left: 82, top: 84, size: "clamp(14px, 1.5vw, 22px)", drift: 14, rot: 4, dur: 10.5 },
+    { t: "d²y/dx²", left: 28, top: 7, size: "clamp(15px, 1.6vw, 24px)", drift: 12, rot: 6, dur: 10 },
+    { t: "Δx → 0", left: 68, top: 66, size: "clamp(14px, 1.4vw, 21px)", drift: 14, rot: -5, dur: 11.5 },
+    { t: "n! / (r!(n−r)!)", left: 7, top: 86, size: "clamp(12px, 1.2vw, 17px)", drift: 12, rot: 3, dur: 12 },
+    { t: "√(1 − x²)", left: 90, top: 58, size: "clamp(15px, 1.5vw, 22px)", drift: 14, rot: -6, dur: 10 },
+    { t: "logₐ x", left: 24, top: 74, size: "clamp(15px, 1.5vw, 23px)", drift: 14, rot: 5, dur: 9.5 },
+    { t: "∑ 1/r!", left: 52, top: 8, size: "clamp(15px, 1.6vw, 24px)", drift: 12, rot: -7, dur: 9, tint: "accent" },
+  ],
+  f: [
+    { t: "det(A − λI) = 0", left: 4, top: 10, size: "clamp(13px, 1.4vw, 21px)", drift: 16, rot: -5, dur: 10, tint: "accent" },
+    { t: "e^(iπ) + 1 = 0", left: 71, top: 7, size: "clamp(14px, 1.5vw, 23px)", drift: 16, rot: 6, dur: 9.5 },
+    { t: "∂²u/∂t² = c²∇²u", left: 39, top: 92, size: "clamp(12px, 1.2vw, 18px)", drift: 12, rot: -3, dur: 12 },
+    { t: "∮ F · dr", left: 86, top: 37, size: "clamp(18px, 2vw, 32px)", drift: 16, rot: 8, dur: 10 },
+    { t: "z = re^(iθ)", left: 4, top: 47, size: "clamp(14px, 1.5vw, 23px)", drift: 14, rot: -6, dur: 10.5 },
+    { t: "lim(n→∞) (1 + 1/n)ⁿ = e", left: 47, top: 82, size: "clamp(12px, 1.15vw, 17px)", drift: 12, rot: 4, dur: 12 },
+    { t: "∑ₙ₌₁^∞ 1/n² = π²/6", left: 5, top: 80, size: "clamp(13px, 1.3vw, 20px)", drift: 14, rot: 5, dur: 11.5 },
+    { t: "∫₀^∞ e^(−x²) dx = √π/2", left: 61, top: 68, size: "clamp(12px, 1.2vw, 18px)", drift: 14, rot: -4, dur: 11 },
+    { t: "∇ × F", left: 90, top: 60, size: "clamp(16px, 1.8vw, 27px)", drift: 14, rot: -7, dur: 10, tint: "accent" },
+    { t: "A v = λ v", left: 24, top: 6, size: "clamp(14px, 1.5vw, 23px)", drift: 12, rot: 6, dur: 9.5 },
+    { t: "Γ(z) = ∫₀^∞ t^(z−1)e^(−t) dt", left: 17, top: 66, size: "clamp(12px, 1.15vw, 17px)", drift: 14, rot: -3, dur: 12 },
+    { t: "ε–δ", left: 70, top: 20, size: "clamp(16px, 1.8vw, 27px)", drift: 14, rot: 8, dur: 10 },
+    { t: "iħ ∂ψ/∂t", left: 91, top: 20, size: "clamp(13px, 1.4vw, 21px)", drift: 12, rot: -5, dur: 10.5 },
+    { t: "arg(z) = θ", left: 80, top: 90, size: "clamp(13px, 1.4vw, 21px)", drift: 14, rot: 4, dur: 11 },
+    { t: "M = [a b; c d]", left: 38, top: 6, size: "clamp(12px, 1.2vw, 18px)", drift: 12, rot: -4, dur: 9.5 },
+  ],
+};
+
+function Symbols({ level }: { level: LevelKey }) {
+  return (
+    <div className="lv-symbols" aria-hidden="true">
+      {SYMBOLS[level].map((symbol, i) => (
+        <span
+          key={`${level}-${i}`}
+          className={`lv-symbol${symbol.tint === "accent" ? " is-accent" : ""}`}
+          style={
+            {
+              left: `${symbol.left}%`,
+              top: `${symbol.top}%`,
+              fontSize: symbol.size,
+              "--dx": `${symbol.drift * 0.35}px`,
+              "--dy": `${symbol.drift}px`,
+              "--rot": `${symbol.rot}deg`,
+              "--dur": `${symbol.dur}s`,
+              "--delay": `${(i % 5) * 0.35}s`,
+            } as CSSProperties
+          }
+        >
+          {symbol.t}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 /* ----------------------------------------------------------------- panels */
 
 const PANEL_STAGGER: Variants = {
@@ -585,6 +690,8 @@ function Panel({
       data-level={level.key}
       aria-label={`Level ${level.index}: ${level.title}`}
     >
+      <Symbols level={level.key} />
+
       {isBoss ? (
         <>
           <div className="lv-boss-aura" aria-hidden="true" />

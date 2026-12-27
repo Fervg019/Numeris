@@ -39,6 +39,7 @@ export function SmoothScroll() {
         lenis?.on("scroll", onScroll);
 
         document.documentElement.classList.add("lenis-on");
+        try { loco.scrollTo(0, { immediate: true, force: true }); } catch {}
         setSmoothScroll(loco);
 
         const refresh = () => {
