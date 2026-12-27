@@ -7,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
 } from "react";
 import {
   MotionConfig,
@@ -18,7 +17,7 @@ import {
   type Variants,
 } from "motion/react";
 import { SmoothScroll } from "./SmoothScroll";
-import { jumpPageTo, scrollPageTo } from "@/lib/smooth-scroll";
+import { scrollPageTo } from "@/lib/smooth-scroll";
 
 type LevelKey = "o" | "add" | "a" | "f";
 type Mode = "light" | "dark";
@@ -55,8 +54,6 @@ type Level = {
 
 const LEVEL_KEYS: LevelKey[] = ["o", "add", "a", "f"];
 
-/* The four palettes for light and dark mode, kept in step with the
-   html[data-theme] blocks in globals.css and levels.css. */
 const COLOR_VARS: ColorVar[] = [
   "--bg",
   "--bg-deep",
@@ -91,34 +88,34 @@ const THEME_HEX: Record<Mode, Record<LevelKey, Record<ColorVar, string>>> = {
       "--second-soft": "#f6e7dd",
     },
     add: {
-      "--bg": "#eef0f7",
-      "--bg-deep": "#e5e8f2",
-      "--sheet": "#fbfbff",
-      "--ink": "#14162e",
-      "--muted": "#5a5e7c",
-      "--faint": "#636788",
-      "--line": "#cbd0e2",
-      "--line-soft": "#dfe3ef",
-      "--accent": "#33307a",
-      "--accent-ink": "#fbfbff",
-      "--accent-soft": "#e4e3f4",
-      "--second": "#96690f",
-      "--second-soft": "#f5ecd8",
+      "--bg": "#f1f0ec",
+      "--bg-deep": "#e7e5df",
+      "--sheet": "#fbfbf7",
+      "--ink": "#1a1a16",
+      "--muted": "#66635a",
+      "--faint": "#6b6860",
+      "--line": "#d5d2c8",
+      "--line-soft": "#e6e3da",
+      "--accent": "#235240",
+      "--accent-ink": "#fbfbf7",
+      "--accent-soft": "#e4ece7",
+      "--second": "#a8492a",
+      "--second-soft": "#f6e7dd",
     },
     a: {
-      "--bg": "#e9e9e7",
-      "--bg-deep": "#dedfdd",
-      "--sheet": "#ffffff",
-      "--ink": "#121418",
-      "--muted": "#545960",
-      "--faint": "#60656d",
-      "--line": "#c3c5c7",
-      "--line-soft": "#dadcdd",
-      "--accent": "#8a3c1c",
-      "--accent-ink": "#ffffff",
-      "--accent-soft": "#f0e1d7",
-      "--second": "#27465a",
-      "--second-soft": "#dde7eb",
+      "--bg": "#eceae4",
+      "--bg-deep": "#e2dfd7",
+      "--sheet": "#fafaf6",
+      "--ink": "#171713",
+      "--muted": "#605d54",
+      "--faint": "#66635a",
+      "--line": "#cecac0",
+      "--line-soft": "#dddad1",
+      "--accent": "#1d4b39",
+      "--accent-ink": "#fafaf6",
+      "--accent-soft": "#e1e9e3",
+      "--second": "#a8492a",
+      "--second-soft": "#f6e7dd",
     },
     f: {
       "--bg": "#0b0c0b",
@@ -153,34 +150,34 @@ const THEME_HEX: Record<Mode, Record<LevelKey, Record<ColorVar, string>>> = {
       "--second-soft": "#2e2118",
     },
     add: {
-      "--bg": "#0d0e1c",
-      "--bg-deep": "#090a14",
-      "--sheet": "#141629",
-      "--ink": "#e8e9f8",
-      "--muted": "#9a9dbd",
-      "--faint": "#8588a8",
-      "--line": "#272b4c",
-      "--line-soft": "#1a1d36",
-      "--accent": "#9aa0ff",
-      "--accent-ink": "#0a0b20",
-      "--accent-soft": "#1c1f3e",
-      "--second": "#e0b25a",
-      "--second-soft": "#2c2415",
+      "--bg": "#11130f",
+      "--bg-deep": "#0c0e0a",
+      "--sheet": "#171a14",
+      "--ink": "#e6e8e0",
+      "--muted": "#9a9d90",
+      "--faint": "#86897d",
+      "--line": "#2a2e24",
+      "--line-soft": "#1e221a",
+      "--accent": "#8fcfa8",
+      "--accent-ink": "#0a120d",
+      "--accent-soft": "#1a261e",
+      "--second": "#e3916c",
+      "--second-soft": "#2e2118",
     },
     a: {
-      "--bg": "#131211",
-      "--bg-deep": "#0c0b0a",
-      "--sheet": "#1a1817",
-      "--ink": "#f0ece6",
-      "--muted": "#b0a69c",
-      "--faint": "#948a80",
-      "--line": "#332d29",
-      "--line-soft": "#241f1c",
-      "--accent": "#e88a5a",
-      "--accent-ink": "#1a0d06",
-      "--accent-soft": "#2c1c13",
-      "--second": "#7aa4bd",
-      "--second-soft": "#16232c",
+      "--bg": "#12110f",
+      "--bg-deep": "#0d0c0a",
+      "--sheet": "#191714",
+      "--ink": "#ece7de",
+      "--muted": "#a89f92",
+      "--faint": "#90877a",
+      "--line": "#302b26",
+      "--line-soft": "#221e1a",
+      "--accent": "#8fc9a4",
+      "--accent-ink": "#0d120d",
+      "--accent-soft": "#1a241c",
+      "--second": "#e3916c",
+      "--second-soft": "#2e2118",
     },
     f: {
       "--bg": "#0b0c0b",
@@ -325,8 +322,6 @@ const LEVELS: Level[] = [
 
 const EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-/* "Calm" = the device asks for less motion. The page turns and entrances
-   still play; only the endless decorative loops rest. */
 function useCalmMotion(): boolean {
   const [calm, setCalm] = useState(false);
   useEffect(() => {
@@ -367,27 +362,12 @@ const HERO_WORD: Variants = {
   show: { y: "0%", rotate: 0, transition: { duration: 1, ease: EASE } },
 };
 
-const GLYPHS: { t: string; left: string; top: string; size: string; drift: number }[] = [
-  { t: "∑", left: "5%", top: "20%", size: "clamp(28px, 3vw, 46px)", drift: 9 },
-  { t: "π", left: "10%", top: "58%", size: "clamp(20px, 2vw, 30px)", drift: -11 },
-  { t: "∫", left: "6%", top: "76%", size: "clamp(26px, 3vw, 44px)", drift: 7 },
-  { t: "√x", left: "87%", top: "19%", size: "clamp(20px, 2.2vw, 32px)", drift: -8 },
-  { t: "∞", left: "90%", top: "45%", size: "clamp(22px, 2.4vw, 36px)", drift: 10 },
-  { t: "θ", left: "85%", top: "71%", size: "clamp(20px, 2.2vw, 34px)", drift: -7 },
-  { t: "x²", left: "23%", top: "7%", size: "clamp(16px, 1.6vw, 24px)", drift: 8 },
-  { t: "Δ", left: "73%", top: "8%", size: "clamp(16px, 1.6vw, 24px)", drift: -9 },
-  { t: "a² + b² = c²", left: "11%", top: "90%", size: "clamp(13px, 1.1vw, 16px)", drift: 6 },
-  { t: "dy/dx", left: "80%", top: "90%", size: "clamp(13px, 1.1vw, 16px)", drift: -6 },
-];
-
 function Hero({
   totalQuestions,
   totalChapters,
-  calm,
 }: {
   totalQuestions: number;
   totalChapters: number;
-  calm: boolean;
 }) {
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -396,61 +376,16 @@ function Hero({
   });
   const copyY = useTransform(scrollYProgress, [0, 1], [0, 80]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.05]);
-  const glyphY = useTransform(scrollYProgress, [0, 1], [0, -140]);
-  const orbitRotate = useTransform(scrollYProgress, [0, 1], [0, 34]);
 
   return (
     <section className="hero" ref={heroRef} aria-label="Welcome to Numeris">
-      <motion.div className="hero-orbit" style={{ rotate: orbitRotate }} aria-hidden="true">
+      <motion.div className="hero-orbit" aria-hidden="true">
         <svg viewBox="0 0 720 720" fill="none">
           <circle className="o-ring" cx="360" cy="360" r="352" />
           <circle className="o-ring" cx="360" cy="360" r="286" />
           <circle className="o-dash" cx="360" cy="360" r="230" />
           <circle className="o-ring" cx="360" cy="360" r="120" opacity="0.6" />
         </svg>
-      </motion.div>
-
-      <motion.div className="hero-glyphs" style={{ y: glyphY }} aria-hidden="true">
-        {GLYPHS.map((glyph, i) => (
-          <motion.span
-            key={glyph.t}
-            className="hero-glyph"
-            style={{ left: glyph.left, top: glyph.top, fontSize: glyph.size }}
-            initial={calm ? { opacity: 0 } : { opacity: 0, y: 16 }}
-            animate={
-              calm
-                ? { opacity: 0.42 }
-                : {
-                    opacity: 0.42,
-                    y: [14, glyph.drift * 0.4, 0],
-                    rotate: [glyph.drift * 0.5, 0, glyph.drift],
-                  }
-            }
-            transition={
-              calm
-                ? { duration: 0.9, delay: 0.4 + i * 0.05, ease: "easeOut" }
-                : {
-                    opacity: { duration: 1.2, delay: 0.5 + i * 0.07, ease: "easeOut" },
-                    y: {
-                      duration: 8 + (i % 4) * 1.3,
-                      repeat: Infinity,
-                      repeatType: "mirror",
-                      ease: "easeInOut",
-                      delay: 0.5 + i * 0.07,
-                    },
-                    rotate: {
-                      duration: 9 + (i % 3) * 1.5,
-                      repeat: Infinity,
-                      repeatType: "mirror",
-                      ease: "easeInOut",
-                      delay: 0.5 + i * 0.07,
-                    },
-                  }
-            }
-          >
-            {glyph.t}
-          </motion.span>
-        ))}
       </motion.div>
 
       <motion.div className="hero-copy" style={{ y: copyY, opacity: copyOpacity }}>
@@ -479,20 +414,6 @@ function Hero({
                 Numeris
               </motion.span>
             </span>
-            <svg
-              className="ht-swoosh"
-              viewBox="0 0 520 30"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <motion.path
-                d="M6 22 C 120 6, 300 4, 514 16"
-                vectorEffect="non-scaling-stroke"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 1.1, delay: 0.85, ease: EASE }}
-              />
-            </svg>
           </span>
         </motion.h1>
 
@@ -533,105 +454,6 @@ function Hero({
         </motion.p>
       </motion.div>
     </section>
-  );
-}
-
-/* --------------------------------------------- floating symbols, by level */
-
-type SymbolSpec = {
-  t: string;
-  left: number;
-  top: number;
-  size: string;
-  drift: number;
-  rot: number;
-  dur: number;
-  tint?: "accent";
-};
-
-/* The symbols grow denser and more advanced at every level. */
-const SYMBOLS: Record<LevelKey, SymbolSpec[]> = {
-  o: [
-    { t: "π", left: 5, top: 14, size: "clamp(28px, 3.4vw, 54px)", drift: 18, rot: 10, dur: 9 },
-    { t: "x²", left: 89, top: 20, size: "clamp(22px, 2.6vw, 40px)", drift: 15, rot: -8, dur: 10 },
-    { t: "+", left: 88, top: 66, size: "clamp(26px, 3vw, 46px)", drift: 14, rot: 12, dur: 8.5 },
-    { t: "√x", left: 6, top: 72, size: "clamp(24px, 2.8vw, 44px)", drift: 16, rot: -9, dur: 11 },
-    { t: "a² + b² = c²", left: 9, top: 89, size: "clamp(13px, 1.2vw, 17px)", drift: 10, rot: 3, dur: 12 },
-    { t: "θ", left: 70, top: 7, size: "clamp(18px, 2vw, 30px)", drift: 12, rot: 8, dur: 9.5 },
-    { t: "÷", left: 42, top: 92, size: "clamp(20px, 2.2vw, 34px)", drift: 12, rot: -6, dur: 10.5 },
-    { t: "%", left: 27, top: 9, size: "clamp(16px, 1.8vw, 26px)", drift: 10, rot: 9, dur: 9 },
-    { t: "3.14", left: 93, top: 42, size: "clamp(13px, 1.3vw, 19px)", drift: 12, rot: -4, dur: 11 },
-  ],
-  add: [
-    { t: "log₂ x", left: 4, top: 12, size: "clamp(16px, 1.8vw, 28px)", drift: 16, rot: -6, dur: 10 },
-    { t: "sin θ", left: 84, top: 9, size: "clamp(18px, 2vw, 32px)", drift: 16, rot: 8, dur: 9.5, tint: "accent" },
-    { t: "aⁿ", left: 11, top: 66, size: "clamp(22px, 2.4vw, 38px)", drift: 14, rot: 9, dur: 11 },
-    { t: "√(b² − 4ac)", left: 60, top: 91, size: "clamp(13px, 1.3vw, 19px)", drift: 12, rot: -3, dur: 12 },
-    { t: "tan⁻¹ x", left: 81, top: 80, size: "clamp(15px, 1.6vw, 24px)", drift: 14, rot: 5, dur: 10.5 },
-    { t: "Σ", left: 90, top: 40, size: "clamp(26px, 3vw, 46px)", drift: 18, rot: -8, dur: 9, tint: "accent" },
-    { t: "ln x", left: 22, top: 92, size: "clamp(16px, 1.7vw, 26px)", drift: 12, rot: 4, dur: 11.5 },
-    { t: "|v|", left: 47, top: 8, size: "clamp(16px, 1.8vw, 26px)", drift: 12, rot: -7, dur: 9 },
-    { t: "cos θ", left: 5, top: 40, size: "clamp(15px, 1.6vw, 24px)", drift: 14, rot: 6, dur: 10 },
-    { t: "2ˣ", left: 70, top: 16, size: "clamp(16px, 1.8vw, 28px)", drift: 14, rot: -5, dur: 10.5 },
-    { t: "°", left: 34, top: 86, size: "clamp(18px, 2vw, 30px)", drift: 12, rot: 10, dur: 9.5 },
-  ],
-  a: [
-    { t: "dy/dx", left: 4, top: 11, size: "clamp(20px, 2.4vw, 38px)", drift: 16, rot: -6, dur: 10, tint: "accent" },
-    { t: "∫ x² dx", left: 76, top: 8, size: "clamp(18px, 2vw, 32px)", drift: 16, rot: 7, dur: 9.5 },
-    { t: "lim(x→0) sin x / x", left: 44, top: 92, size: "clamp(12px, 1.2vw, 17px)", drift: 12, rot: -3, dur: 12 },
-    { t: "Σ n²", left: 88, top: 34, size: "clamp(18px, 2vw, 32px)", drift: 16, rot: -8, dur: 10 },
-    { t: "eˣ", left: 4, top: 56, size: "clamp(22px, 2.4vw, 38px)", drift: 14, rot: 8, dur: 11 },
-    { t: "∫₀¹ x dx", left: 82, top: 84, size: "clamp(14px, 1.5vw, 22px)", drift: 14, rot: 4, dur: 10.5 },
-    { t: "d²y/dx²", left: 28, top: 7, size: "clamp(15px, 1.6vw, 24px)", drift: 12, rot: 6, dur: 10 },
-    { t: "Δx → 0", left: 68, top: 66, size: "clamp(14px, 1.4vw, 21px)", drift: 14, rot: -5, dur: 11.5 },
-    { t: "n! / (r!(n−r)!)", left: 7, top: 86, size: "clamp(12px, 1.2vw, 17px)", drift: 12, rot: 3, dur: 12 },
-    { t: "√(1 − x²)", left: 90, top: 58, size: "clamp(15px, 1.5vw, 22px)", drift: 14, rot: -6, dur: 10 },
-    { t: "logₐ x", left: 24, top: 74, size: "clamp(15px, 1.5vw, 23px)", drift: 14, rot: 5, dur: 9.5 },
-    { t: "∑ 1/r!", left: 52, top: 8, size: "clamp(15px, 1.6vw, 24px)", drift: 12, rot: -7, dur: 9, tint: "accent" },
-  ],
-  f: [
-    { t: "det(A − λI) = 0", left: 4, top: 10, size: "clamp(13px, 1.4vw, 21px)", drift: 16, rot: -5, dur: 10, tint: "accent" },
-    { t: "e^(iπ) + 1 = 0", left: 71, top: 7, size: "clamp(14px, 1.5vw, 23px)", drift: 16, rot: 6, dur: 9.5 },
-    { t: "∂²u/∂t² = c²∇²u", left: 39, top: 92, size: "clamp(12px, 1.2vw, 18px)", drift: 12, rot: -3, dur: 12 },
-    { t: "∮ F · dr", left: 86, top: 37, size: "clamp(18px, 2vw, 32px)", drift: 16, rot: 8, dur: 10 },
-    { t: "z = re^(iθ)", left: 4, top: 47, size: "clamp(14px, 1.5vw, 23px)", drift: 14, rot: -6, dur: 10.5 },
-    { t: "lim(n→∞) (1 + 1/n)ⁿ = e", left: 47, top: 82, size: "clamp(12px, 1.15vw, 17px)", drift: 12, rot: 4, dur: 12 },
-    { t: "∑ₙ₌₁^∞ 1/n² = π²/6", left: 5, top: 80, size: "clamp(13px, 1.3vw, 20px)", drift: 14, rot: 5, dur: 11.5 },
-    { t: "∫₀^∞ e^(−x²) dx = √π/2", left: 61, top: 68, size: "clamp(12px, 1.2vw, 18px)", drift: 14, rot: -4, dur: 11 },
-    { t: "∇ × F", left: 90, top: 60, size: "clamp(16px, 1.8vw, 27px)", drift: 14, rot: -7, dur: 10, tint: "accent" },
-    { t: "A v = λ v", left: 24, top: 6, size: "clamp(14px, 1.5vw, 23px)", drift: 12, rot: 6, dur: 9.5 },
-    { t: "Γ(z) = ∫₀^∞ t^(z−1)e^(−t) dt", left: 17, top: 66, size: "clamp(12px, 1.15vw, 17px)", drift: 14, rot: -3, dur: 12 },
-    { t: "ε–δ", left: 70, top: 20, size: "clamp(16px, 1.8vw, 27px)", drift: 14, rot: 8, dur: 10 },
-    { t: "iħ ∂ψ/∂t", left: 91, top: 20, size: "clamp(13px, 1.4vw, 21px)", drift: 12, rot: -5, dur: 10.5 },
-    { t: "arg(z) = θ", left: 80, top: 90, size: "clamp(13px, 1.4vw, 21px)", drift: 14, rot: 4, dur: 11 },
-    { t: "M = [a b; c d]", left: 38, top: 6, size: "clamp(12px, 1.2vw, 18px)", drift: 12, rot: -4, dur: 9.5 },
-  ],
-};
-
-function Symbols({ level }: { level: LevelKey }) {
-  return (
-    <div className="lv-symbols" aria-hidden="true">
-      {SYMBOLS[level].map((symbol, i) => (
-        <span
-          key={`${level}-${i}`}
-          className={`lv-symbol${symbol.tint === "accent" ? " is-accent" : ""}`}
-          style={
-            {
-              left: `${symbol.left}%`,
-              top: `${symbol.top}%`,
-              fontSize: symbol.size,
-              "--dx": `${symbol.drift * 0.35}px`,
-              "--dy": `${symbol.drift}px`,
-              "--rot": `${symbol.rot}deg`,
-              "--dur": `${symbol.dur}s`,
-              "--delay": `${(i % 5) * 0.35}s`,
-            } as CSSProperties
-          }
-        >
-          {symbol.t}
-        </span>
-      ))}
-    </div>
   );
 }
 
@@ -747,71 +569,28 @@ const POSTER_IN: Variants = {
 function Panel({
   level,
   onWaitlist,
+  onActive,
 }: {
   level: Level;
   onWaitlist: (value: string) => void;
+  onActive: (key: LevelKey) => void;
 }) {
   const panelRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  /* Viewport detection with Motion's useInView: the copy animates in as the
-     panel slides into view and rests when it is off screen. */
-  const inView = useInView(panelRef, { amount: 0.5 });
-  const on = inView;
-  const isBoss = level.key === "f";
+  const inView = useInView(panelRef, { amount: 0.4 });
 
-  /* Split the title into characters and lift them in with GSAP SplitText. */
   useEffect(() => {
-    if (!on || !titleRef.current) return;
-    let cancelled = false;
-    let split: { chars: Element[]; revert: () => void } | null = null;
-    let anim: { kill: () => void } | null = null;
+    if (inView) onActive(level.key);
+  }, [inView, level.key, onActive]);
 
-    (async () => {
-      const [{ gsap }, { SplitText }] = await Promise.all([
-        import("gsap"),
-        import("gsap/SplitText"),
-      ]);
-      if (cancelled || !titleRef.current) return;
-      gsap.registerPlugin(SplitText);
-      const made = SplitText.create(titleRef.current, {
-        type: "chars,words",
-        mask: "chars",
-        aria: "auto",
-      });
-      split = made;
-      anim = gsap.fromTo(
-        made.chars,
-        { yPercent: 116 },
-        {
-          yPercent: 0,
-          duration: 0.9,
-          ease: "power4.out",
-          stagger: 0.028,
-          overwrite: true,
-        }
-      );
-    })();
-
-    return () => {
-      cancelled = true;
-      anim?.kill();
-      split?.revert();
-    };
-  }, [on]);
+  const isBoss = level.key === "f";
 
   return (
     <article
       ref={panelRef}
-      className={`lv-panel${on ? " on" : ""}`}
+      className={`lv-panel${inView ? " on" : ""}`}
       data-level={level.key}
       aria-label={`Level ${level.index}: ${level.title}`}
     >
-      <span className="lv-mark" aria-hidden="true">
-        {level.index}
-      </span>
-
-      <Symbols level={level.key} />
-
       {isBoss ? (
         <>
           <div className="lv-boss-aura" aria-hidden="true" />
@@ -824,15 +603,15 @@ function Panel({
           className="lv-copy"
           variants={PANEL_STAGGER}
           initial="hidden"
-          animate={on ? "show" : "hidden"}
+          animate={inView ? "show" : "hidden"}
         >
           <motion.p className="lv-kicker" variants={PANEL_RISE}>
             {level.kicker}
           </motion.p>
 
-          <h2 className="lv-title" ref={titleRef}>
+          <motion.h2 className="lv-title" variants={PANEL_RISE}>
             {level.title}
-          </h2>
+          </motion.h2>
 
           <motion.p className="lv-desc" variants={PANEL_RISE}>
             {level.blurb}
@@ -867,7 +646,7 @@ function Panel({
             className="lv-poster"
             variants={POSTER_IN}
             initial="hidden"
-            animate={on ? "show" : "hidden"}
+            animate={inView ? "show" : "hidden"}
           >
             <div className="lv-poster-top">
               <span>numeris</span>
@@ -899,16 +678,6 @@ export function LevelShowcase({
   totalQuestions: number;
   totalChapters: number;
 }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const fillRef = useRef<HTMLElement>(null);
-  const lastProgressRef = useRef(0);
-  const liveRef = useRef(false);
-  const settledRef = useRef(0);
-  const [active, setActive] = useState(0);
-  const calm = useCalmMotion();
-
   const levels = useMemo<Level[]>(
     () =>
       LEVELS.map((level) =>
@@ -926,272 +695,65 @@ export function LevelShowcase({
     [totalQuestions, totalChapters]
   );
 
-  /* 0 = O Level Math, 3 = Further Math. The page palette blends between them,
-     using the light or the dark set of palettes for the reader's mode. */
-  const applyProgress = useCallback((progress: number) => {
+  const activeRef = useRef(0);
+  const calm = useCalmMotion();
+
+  const applyLevel = useCallback((key: LevelKey) => {
     const root = document.documentElement;
     const mode: Mode = root.dataset.mode === "dark" ? "dark" : "light";
-    const palette = THEME_RGB[mode];
-    const max = LEVELS.length - 1;
-    const t = Math.max(0, Math.min(1, progress)) * max;
-    const clamped = Math.min(max - 0.0001, t);
-    const i = Math.floor(clamped);
-    const f = clamped - i;
-    const from = palette[LEVEL_KEYS[i]];
-    const to = palette[LEVEL_KEYS[i + 1]];
-
+    const palette = THEME_RGB[mode][key];
     for (const name of COLOR_VARS) {
-      const a = from[name];
-      const b = to[name];
+      const c = palette[name];
       root.style.setProperty(
         name,
-        `rgb(${Math.round(a[0] + (b[0] - a[0]) * f)} ${Math.round(
-          a[1] + (b[1] - a[1]) * f
-        )} ${Math.round(a[2] + (b[2] - a[2]) * f)})`
+        `rgb(${c[0]} ${c[1]} ${c[2]})`
       );
     }
-
-    const boss = Math.max(0, Math.min(1, (t - 2.2) / 0.8));
+    const boss = key === "f" ? 1 : 0;
     root.style.setProperty("--boss", String(boss));
+    root.dataset.theme = key;
+    const hex = THEME_HEX[mode][key]["--bg"];
+    setMetaThemeColor(hex);
+    const idx = LEVEL_KEYS.indexOf(key);
+    activeRef.current = idx;
+  }, []);
 
-    const nearest = Math.min(max, Math.round(t));
-    if (root.dataset.theme !== LEVEL_KEYS[nearest]) {
-      root.dataset.theme = LEVEL_KEYS[nearest];
-    }
-    setMetaThemeColor(THEME_HEX[mode][LEVEL_KEYS[nearest]]["--bg"]);
-    setActive((prev) => (prev === nearest ? prev : nearest));
+  const onActive = useCallback(
+    (key: LevelKey) => {
+      applyLevel(key);
+    },
+    [applyLevel]
+  );
+
+  useEffect(() => {
+    applyLevel("o");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    let revert: (() => void) | null = null;
-    const sectionEl = sectionRef.current;
-
     const onMode = () => {
-      if (liveRef.current) applyProgress(lastProgressRef.current);
-      else clearTheme();
+      applyLevel(LEVEL_KEYS[activeRef.current]);
     };
     window.addEventListener("numeris-mode", onMode);
+    return () => window.removeEventListener("numeris-mode", onMode);
+  }, [applyLevel]);
 
-    (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-
-      const section = sectionRef.current;
-      const sticky = stickyRef.current;
-      const track = trackRef.current;
-      if (!section || !sticky || !track) return;
-
-      const mm = gsap.matchMedia();
-      revert = () => mm.revert();
-
-      const paintFill = (progress: number) => {
-        if (fillRef.current) {
-          fillRef.current.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
-        }
-      };
-
-      /* Desktop: CSS sticky holds the stage on screen while vertical scroll
-         turns the track horizontally. Arrows jump straight to a level. */
-      mm.add("(min-width: 900px)", () => {
-        const panels = gsap.utils.toArray<HTMLElement>(".lv-panel", track);
-        const MAX = panels.length - 1;
-        const getDist = () => Math.max(0, track.scrollWidth - sticky.clientWidth);
-        const size = () => {
-          section.style.height = `${sticky.clientHeight + getDist()}px`;
-        };
-        size();
-
-        const setters = panels.map((panel) => {
-          const mark = panel.querySelector<HTMLElement>(".lv-mark");
-          const poster = panel.querySelector<HTMLElement>(".lv-poster-wrap");
-          const symbols = panel.querySelector<HTMLElement>(".lv-symbols");
-          return {
-            mark: mark ? gsap.quickSetter(mark, "xPercent") : null,
-            poster: poster ? gsap.quickSetter(poster, "yPercent") : null,
-            symbols: symbols ? gsap.quickSetter(symbols, "xPercent") : null,
-          };
-        });
-
-        /* Gentle parallax for the watermark, poster and symbols, eased by the
-           scrub below so the layers trail the track. */
-        const drift = (progress: number) => {
-          const pos = Math.max(0, Math.min(MAX, progress * MAX));
-          panels.forEach((_, i) => {
-            const local = Math.max(-1.4, Math.min(1.4, pos - i));
-            setters[i].mark?.(local * 7);
-            setters[i].poster?.(local * 5);
-            setters[i].symbols?.(local * -4);
-          });
-        };
-
-        const paint = (progress: number) => {
-          const p = Math.max(0, Math.min(1, progress));
-          lastProgressRef.current = p;
-          liveRef.current = true;
-          applyProgress(p);
-          paintFill(p);
-          drift(p);
-        };
-
-        const tween = gsap.to(track, {
-          x: () => -getDist(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: () => "+=" + getDist(),
-            scrub: 0.5,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => paint(self.progress),
-            onRefresh: (self) => paint(self.progress),
-            onLeaveBack: () => {
-              liveRef.current = false;
-              settledRef.current = 0;
-              clearTheme();
-            },
-            /* When a scroll gesture ends, rest on a whole level. A short
-               nudge snaps back; a clear move turns to the next level in that
-               direction, so one solid wheel step changes the page. */
-            onScrubComplete: (self) => {
-              if (!self.isActive) return;
-              const q = Math.max(0, Math.min(1, self.progress));
-              const pos = q * MAX;
-              const settled = settledRef.current;
-              const TURN = 0.12;
-              let target = settled;
-              if (pos > settled + TURN) {
-                target = Math.min(MAX, Math.max(settled + 1, Math.round(pos)));
-              } else if (pos < settled - TURN) {
-                target = Math.max(0, Math.min(settled - 1, Math.round(pos)));
-              }
-              const exact = target / MAX;
-              if (Math.abs(q - exact) < 0.004) {
-                settledRef.current = target;
-                return;
-              }
-              const top = section.getBoundingClientRect().top + window.scrollY;
-              settledRef.current = target;
-              scrollPageTo(top + exact * getDist(), { duration: 0.75 });
-            },
-          },
-        });
-
-        /* The theme holds on Further Math while the stage scrolls away, then
-           returns to the site palette once the waitlist arrives. */
-        ScrollTrigger.create({
-          trigger: document.getElementById("waitlist") ?? section,
-          start: "top 82%",
-          onEnter: () => {
-            liveRef.current = false;
-            settledRef.current = 0;
+  // clear theme when waitlist enters view
+  useEffect(() => {
+    const target = document.getElementById("waitlist");
+    if (!target) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
             clearTheme();
-          },
-          onLeaveBack: () => {
-            liveRef.current = true;
-            settledRef.current = MAX;
-            paint(1);
-          },
-        });
-
-        /* Re-measure whenever the viewport or the track changes size, and keep
-           the reader on the same level through the resize. */
-        let raf = 0;
-        const onResize = () => {
-          cancelAnimationFrame(raf);
-          raf = requestAnimationFrame(() => {
-            size();
-            if (liveRef.current) {
-              const top = section.getBoundingClientRect().top + window.scrollY;
-              const index = Math.max(0, Math.min(MAX, settledRef.current));
-              jumpPageTo(top + (index / MAX) * getDist());
-            }
-            ScrollTrigger.refresh();
-          });
-        };
-        const ro = new ResizeObserver(onResize);
-        ro.observe(sticky);
-        ro.observe(track);
-        window.addEventListener("resize", onResize);
-
-        document.fonts?.ready
-          .then(() => {
-            if (!cancelled) {
-              size();
-              ScrollTrigger.refresh();
-            }
-          })
-          .catch(() => {});
-
-        return () => {
-          cancelAnimationFrame(raf);
-          ro.disconnect();
-          window.removeEventListener("resize", onResize);
-          tween.kill();
-          section.style.height = "";
-          liveRef.current = false;
-          clearTheme();
-        };
-      });
-
-      /* Small screens: a native horizontal swipe with scroll-snap and the
-         same gradual palette change. */
-      mm.add("(max-width: 899px)", () => {
-        const onScroll = () => {
-          const max = sticky.scrollWidth - sticky.clientWidth;
-          const p = max > 0 ? sticky.scrollLeft / max : 0;
-          lastProgressRef.current = p;
-          liveRef.current = true;
-          applyProgress(p);
-          paintFill(p);
-        };
-        sticky.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", onScroll);
-        onScroll();
-        return () => {
-          sticky.removeEventListener("scroll", onScroll);
-          window.removeEventListener("resize", onScroll);
-          liveRef.current = false;
-        };
-      });
-    })();
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener("numeris-mode", onMode);
-      revert?.();
-      if (sectionEl) sectionEl.style.height = "";
-      liveRef.current = false;
-      clearTheme();
-    };
-  }, [applyProgress]);
-
-  const goTo = useCallback((index: number) => {
-    const clamped = Math.max(0, Math.min(LEVELS.length - 1, index));
-    const section = sectionRef.current;
-    const sticky = stickyRef.current;
-    const track = trackRef.current;
-    if (!section || !sticky || !track) return;
-    const pages = LEVELS.length - 1;
-
-    /* Narrow screens scroll the stage itself. */
-    if (window.matchMedia("(max-width: 899px)").matches) {
-      const max = sticky.scrollWidth - sticky.clientWidth;
-      sticky.scrollTo({
-        left: (max * clamped) / pages,
-        behavior: "smooth",
-      });
-      return;
-    }
-
-    const dist = Math.max(0, track.scrollWidth - sticky.clientWidth);
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    settledRef.current = clamped;
-    scrollPageTo(top + (clamped / pages) * dist, { duration: 0.95 });
+          }
+        }
+      },
+      { threshold: 0.3 }
+    );
+    obs.observe(target);
+    return () => obs.disconnect();
   }, []);
 
   const goWaitlist = useCallback((value: string) => {
@@ -1203,63 +765,20 @@ export function LevelShowcase({
     scrollPageTo(top, { duration: 1.2 });
   }, []);
 
-  const prev = levels[active - 1];
-  const next = levels[active + 1];
-
   return (
     <MotionConfig reducedMotion="never">
       <SmoothScroll />
-      <Hero totalQuestions={totalQuestions} totalChapters={totalChapters} calm={calm} />
+      <Hero totalQuestions={totalQuestions} totalChapters={totalChapters} />
 
       <section
         className={`levels${calm ? " is-calm" : ""}`}
         id="levels"
-        ref={sectionRef}
         aria-label="The four Numeris levels"
       >
-        <div className="lv-sticky" ref={stickyRef}>
-          <div className="lv-track" ref={trackRef}>
-            {levels.map((level) => (
-              <Panel key={level.key} level={level} onWaitlist={goWaitlist} />
-            ))}
-          </div>
-
-          <button
-            type="button"
-            className="lv-arrow prev"
-            aria-label={prev ? `Previous level: ${prev.title}` : "Previous level"}
-            disabled={!prev}
-            data-sfx="turn"
-            onClick={() => goTo(active - 1)}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M14.5 5 7.5 12l7 7" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="lv-arrow next"
-            aria-label={next ? `Next level: ${next.title}` : "Next level"}
-            disabled={!next}
-            data-sfx="turn"
-            onClick={() => goTo(active + 1)}
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M9.5 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          <div className="lv-progress" aria-hidden="true">
-            <span className="lv-progress-count">
-              {String(active + 1).padStart(2, "0")} / 0{levels.length}
-            </span>
-            <span className="lv-progress-line">
-              <i ref={fillRef} />
-            </span>
-          </div>
-          <p className="sr-only" aria-live="polite">
-            {`Level ${active + 1} of ${levels.length}: ${levels[active].title}`}
-          </p>
+        <div className="lv-track">
+          {levels.map((level) => (
+            <Panel key={level.key} level={level} onWaitlist={goWaitlist} onActive={onActive} />
+          ))}
         </div>
       </section>
     </MotionConfig>

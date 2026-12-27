@@ -4,7 +4,7 @@
  */
 export const SITE = {
   name: "numeris",
-  email: "fasihajmal019@gmail.com",
+  email: "hello@numeris.study",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://numeris.study",
   updated: "25 December 2026",
   indexable: false,

@@ -290,7 +290,7 @@ function PracticeView({
   const [zoomOverride, setZoomOverride] = useState<number | null>(
     saved?.zoomOverride ?? null
   );
-  const zoom = zoomOverride ?? 1;
+  const zoom = zoomOverride ?? (isPhone ? 1.25 : 1);
   const [announcement, setAnnouncement] = useState("");
   const [reportOpen, setReportOpen] = useState(false);
   /* The marking choices stay hidden until the reader presses Mark it. */
