@@ -383,10 +383,14 @@ function Hero({
   const copyY = useTransform(scrollYProgress, [0, 1], [0, 80]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.05]);
   const glyphY = useTransform(scrollYProgress, [0, 1], [0, -140]);
-  const r1 = useTransform(scrollYProgress, [0, 1], [0, 1440]);
-  const r2 = useTransform(scrollYProgress, [0, 1], [0, -900]);
-  const r3 = useTransform(scrollYProgress, [0, 1], [0, 2160]);
-  const r4 = useTransform(scrollYProgress, [0, 1], [0, 1080]);
+  /* Rings turn at a steady rate for every pixel scrolled, so they never
+     pause at the start or the end of the hero. Each ring turns the other
+     way from its neighbours. */
+  const { scrollY } = useScroll();
+  const r1 = useTransform(scrollY, (v) => (v * 2.2) % 360);
+  const r2 = useTransform(scrollY, (v) => (-v * 1.4) % 360);
+  const r3 = useTransform(scrollY, (v) => (v * 3.1) % 360);
+  const r4 = useTransform(scrollY, (v) => (-v * 1.8) % 360);
 
   return (
     <section className={`hero${calm ? " is-calm" : ""}`} ref={heroRef} aria-label="Welcome to Numeris">
