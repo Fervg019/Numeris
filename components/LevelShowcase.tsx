@@ -789,6 +789,14 @@ export function LevelShowcase({
   const [active, setActive] = useState(0);
   const calm = useCalmMotion();
 
+  useEffect(() => {
+    const go = () => jumpPageTo(0);
+    go();
+    requestAnimationFrame(go);
+    const t = window.setTimeout(go, 100);
+    return () => window.clearTimeout(t);
+  }, []);
+
   const levels = useMemo<Level[]>(
     () =>
       LEVELS.map((level) =>
@@ -885,7 +893,6 @@ export function LevelShowcase({
         const paint = (progress: number) => {
           const p = Math.max(0, Math.min(1, progress));
           lastProgressRef.current = p;
-          liveRef.current = true;
           applyProgress(p);
           paintFill(p);
         };
@@ -899,7 +906,10 @@ export function LevelShowcase({
             end: () => "+=" + getDist(),
             scrub: 0.5,
             invalidateOnRefresh: true,
-            onUpdate: (self) => paint(self.progress),
+            onUpdate: (self) => {
+              liveRef.current = true;
+              paint(self.progress);
+            },
             onRefresh: (self) => paint(self.progress),
             onLeaveBack: () => {
               liveRef.current = false;
