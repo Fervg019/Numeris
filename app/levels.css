@@ -47,10 +47,13 @@ html.lenis.lenis-smooth iframe {
   position: relative;
 }
 
-/* Panels stack vertically; normal scrolling moves through them. */
-.lv-track {
-  display: block;
-  height: auto;
+/* CSS sticky holds the stage on screen for the whole horizontal journey. */
+.lv-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
 }
 
 .lv-inner {
@@ -300,6 +303,17 @@ html[data-mode="dark"] .lv-panel[data-level="a"] .lv-topics li {
 /* ---------- phones: a native horizontal swipe with scroll-snap ---------- */
 @media (max-width: 899px) {
   .levels { height: auto !important; }
+  .lv-sticky {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .lv-sticky::-webkit-scrollbar { display: none; }
   .lv-track { height: auto; }
   .lv-inner {
     grid-template-columns: 1fr;

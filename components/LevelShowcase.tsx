@@ -17,7 +17,7 @@ import {
   type Variants,
 } from "motion/react";
 import { SmoothScroll } from "./SmoothScroll";
-import { scrollPageTo } from "@/lib/smooth-scroll";
+import { jumpPageTo, scrollPageTo } from "@/lib/smooth-scroll";
 
 type LevelKey = "o" | "add" | "a" | "f";
 type Mode = "light" | "dark";
@@ -569,18 +569,12 @@ const POSTER_IN: Variants = {
 function Panel({
   level,
   onWaitlist,
-  onActive,
 }: {
   level: Level;
   onWaitlist: (value: string) => void;
-  onActive: (key: LevelKey) => void;
 }) {
   const panelRef = useRef<HTMLElement>(null);
   const inView = useInView(panelRef, { amount: 0.4 });
-
-  useEffect(() => {
-    if (inView) onActive(level.key);
-  }, [inView, level.key, onActive]);
 
   const isBoss = level.key === "f";
 
@@ -678,6 +672,16 @@ export function LevelShowcase({
   totalQuestions: number;
   totalChapters: number;
 }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLElement>(null);
+  const lastProgressRef = useRef(0);
+  const liveRef = useRef(false);
+  const settledRef = useRef(0);
+  const [active, setActive] = useState(0);
+  const calm = useCalmMotion();
+
   const levels = useMemo<Level[]>(
     () =>
       LEVELS.map((level) =>
@@ -695,65 +699,234 @@ export function LevelShowcase({
     [totalQuestions, totalChapters]
   );
 
-  const activeRef = useRef(0);
-  const calm = useCalmMotion();
-
-  const applyLevel = useCallback((key: LevelKey) => {
+  const applyProgress = useCallback((progress: number) => {
     const root = document.documentElement;
     const mode: Mode = root.dataset.mode === "dark" ? "dark" : "light";
-    const palette = THEME_RGB[mode][key];
+    const palette = THEME_RGB[mode];
+    const max = LEVELS.length - 1;
+    const t = Math.max(0, Math.min(1, progress)) * max;
+    const clamped = Math.min(max - 0.0001, t);
+    const i = Math.floor(clamped);
+    const f = clamped - i;
+    const from = palette[LEVEL_KEYS[i]];
+    const to = palette[LEVEL_KEYS[i + 1]];
+
     for (const name of COLOR_VARS) {
-      const c = palette[name];
+      const a = from[name];
+      const b = to[name];
       root.style.setProperty(
         name,
-        `rgb(${c[0]} ${c[1]} ${c[2]})`
+        `rgb(${Math.round(a[0] + (b[0] - a[0]) * f)} ${Math.round(
+          a[1] + (b[1] - a[1]) * f
+        )} ${Math.round(a[2] + (b[2] - a[2]) * f)})`
       );
     }
-    const boss = key === "f" ? 1 : 0;
+
+    const boss = Math.max(0, Math.min(1, (t - 2.2) / 0.8));
     root.style.setProperty("--boss", String(boss));
-    root.dataset.theme = key;
-    const hex = THEME_HEX[mode][key]["--bg"];
-    setMetaThemeColor(hex);
-    const idx = LEVEL_KEYS.indexOf(key);
-    activeRef.current = idx;
-  }, []);
 
-  const onActive = useCallback(
-    (key: LevelKey) => {
-      applyLevel(key);
-    },
-    [applyLevel]
-  );
-
-  useEffect(() => {
-    applyLevel("o");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const nearest = Math.min(max, Math.round(t));
+    if (root.dataset.theme !== LEVEL_KEYS[nearest]) {
+      root.dataset.theme = LEVEL_KEYS[nearest];
+    }
+    setMetaThemeColor(THEME_HEX[mode][LEVEL_KEYS[nearest]]["--bg"]);
+    setActive((prev) => (prev === nearest ? prev : nearest));
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    let revert: (() => void) | null = null;
+    const sectionEl = sectionRef.current;
+
     const onMode = () => {
-      applyLevel(LEVEL_KEYS[activeRef.current]);
+      if (liveRef.current) applyProgress(lastProgressRef.current);
+      else clearTheme();
     };
     window.addEventListener("numeris-mode", onMode);
-    return () => window.removeEventListener("numeris-mode", onMode);
-  }, [applyLevel]);
 
-  // clear theme when waitlist enters view
-  useEffect(() => {
-    const target = document.getElementById("waitlist");
-    if (!target) return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            clearTheme();
-          }
+    (async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (cancelled) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      const section = sectionRef.current;
+      const sticky = stickyRef.current;
+      const track = trackRef.current;
+      if (!section || !sticky || !track) return;
+
+      const mm = gsap.matchMedia();
+      revert = () => mm.revert();
+
+      const paintFill = (progress: number) => {
+        if (fillRef.current) {
+          fillRef.current.style.transform = `scaleX(${Math.max(0, Math.min(1, progress))})`;
         }
-      },
-      { threshold: 0.3 }
-    );
-    obs.observe(target);
-    return () => obs.disconnect();
+      };
+
+      mm.add("(min-width: 900px)", () => {
+        const panels = gsap.utils.toArray<HTMLElement>(".lv-panel", track);
+        const MAX = panels.length - 1;
+        const getDist = () => Math.max(0, track.scrollWidth - sticky.clientWidth);
+        const size = () => {
+          section.style.height = `${sticky.clientHeight + getDist()}px`;
+        };
+        size();
+
+        const paint = (progress: number) => {
+          const p = Math.max(0, Math.min(1, progress));
+          lastProgressRef.current = p;
+          liveRef.current = true;
+          applyProgress(p);
+          paintFill(p);
+        };
+
+        const tween = gsap.to(track, {
+          x: () => -getDist(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: () => "+=" + getDist(),
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => paint(self.progress),
+            onRefresh: (self) => paint(self.progress),
+            onLeaveBack: () => {
+              liveRef.current = false;
+              settledRef.current = 0;
+              clearTheme();
+            },
+            onScrubComplete: (self) => {
+              if (!self.isActive) return;
+              const q = Math.max(0, Math.min(1, self.progress));
+              const pos = q * MAX;
+              const settled = settledRef.current;
+              const TURN = 0.12;
+              let target = settled;
+              if (pos > settled + TURN) {
+                target = Math.min(MAX, Math.max(settled + 1, Math.round(pos)));
+              } else if (pos < settled - TURN) {
+                target = Math.max(0, Math.min(settled - 1, Math.round(pos)));
+              }
+              const exact = target / MAX;
+              if (Math.abs(q - exact) < 0.004) {
+                settledRef.current = target;
+                return;
+              }
+              const top = section.getBoundingClientRect().top + window.scrollY;
+              settledRef.current = target;
+              scrollPageTo(top + exact * getDist(), { duration: 0.75 });
+            },
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: document.getElementById("waitlist") ?? section,
+          start: "top 82%",
+          onEnter: () => {
+            liveRef.current = false;
+            settledRef.current = 0;
+            clearTheme();
+          },
+          onLeaveBack: () => {
+            liveRef.current = true;
+            settledRef.current = MAX;
+            paint(1);
+          },
+        });
+
+        let raf = 0;
+        const onResize = () => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => {
+            size();
+            if (liveRef.current) {
+              const top = section.getBoundingClientRect().top + window.scrollY;
+              const index = Math.max(0, Math.min(MAX, settledRef.current));
+              jumpPageTo(top + (index / MAX) * getDist());
+            }
+            ScrollTrigger.refresh();
+          });
+        };
+        const ro = new ResizeObserver(onResize);
+        ro.observe(sticky);
+        ro.observe(track);
+        window.addEventListener("resize", onResize);
+
+        document.fonts?.ready
+          .then(() => {
+            if (!cancelled) {
+              size();
+              ScrollTrigger.refresh();
+            }
+          })
+          .catch(() => {});
+
+        return () => {
+          cancelAnimationFrame(raf);
+          ro.disconnect();
+          window.removeEventListener("resize", onResize);
+          tween.kill();
+          section.style.height = "";
+          liveRef.current = false;
+          clearTheme();
+        };
+      });
+
+      mm.add("(max-width: 899px)", () => {
+        const onScroll = () => {
+          const max = sticky.scrollWidth - sticky.clientWidth;
+          const p = max > 0 ? sticky.scrollLeft / max : 0;
+          lastProgressRef.current = p;
+          liveRef.current = true;
+          applyProgress(p);
+          paintFill(p);
+        };
+        sticky.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        onScroll();
+        return () => {
+          sticky.removeEventListener("scroll", onScroll);
+          window.removeEventListener("resize", onScroll);
+          liveRef.current = false;
+        };
+      });
+    })();
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("numeris-mode", onMode);
+      revert?.();
+      if (sectionEl) sectionEl.style.height = "";
+      liveRef.current = false;
+      clearTheme();
+    };
+  }, [applyProgress]);
+
+  const goTo = useCallback((index: number) => {
+    const clamped = Math.max(0, Math.min(LEVELS.length - 1, index));
+    const section = sectionRef.current;
+    const sticky = stickyRef.current;
+    const track = trackRef.current;
+    if (!section || !sticky || !track) return;
+    const pages = LEVELS.length - 1;
+
+    if (window.matchMedia("(max-width: 899px)").matches) {
+      const max = sticky.scrollWidth - sticky.clientWidth;
+      sticky.scrollTo({
+        left: (max * clamped) / pages,
+        behavior: "smooth",
+      });
+      return;
+    }
+
+    const dist = Math.max(0, track.scrollWidth - sticky.clientWidth);
+    const top = section.getBoundingClientRect().top + window.scrollY;
+    settledRef.current = clamped;
+    scrollPageTo(top + (clamped / pages) * dist, { duration: 0.95 });
   }, []);
 
   const goWaitlist = useCallback((value: string) => {
@@ -765,6 +938,9 @@ export function LevelShowcase({
     scrollPageTo(top, { duration: 1.2 });
   }, []);
 
+  const prev = levels[active - 1];
+  const next = levels[active + 1];
+
   return (
     <MotionConfig reducedMotion="never">
       <SmoothScroll />
@@ -773,12 +949,52 @@ export function LevelShowcase({
       <section
         className={`levels${calm ? " is-calm" : ""}`}
         id="levels"
+        ref={sectionRef}
         aria-label="The four Numeris levels"
       >
-        <div className="lv-track">
-          {levels.map((level) => (
-            <Panel key={level.key} level={level} onWaitlist={goWaitlist} onActive={onActive} />
-          ))}
+        <div className="lv-sticky" ref={stickyRef}>
+          <div className="lv-track" ref={trackRef}>
+            {levels.map((level) => (
+              <Panel key={level.key} level={level} onWaitlist={goWaitlist} />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            className="lv-arrow prev"
+            aria-label={prev ? `Previous level: ${prev.title}` : "Previous level"}
+            disabled={!prev}
+            data-sfx="turn"
+            onClick={() => goTo(active - 1)}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14.5 5 7.5 12l7 7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className="lv-arrow next"
+            aria-label={next ? `Next level: ${next.title}` : "Next level"}
+            disabled={!next}
+            data-sfx="turn"
+            onClick={() => goTo(active + 1)}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9.5 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <div className="lv-progress" aria-hidden="true">
+            <span className="lv-progress-count">
+              {String(active + 1).padStart(2, "0")} / 0{levels.length}
+            </span>
+            <span className="lv-progress-line">
+              <i ref={fillRef} />
+            </span>
+          </div>
+          <p className="sr-only" aria-live="polite">
+            {`Level ${active + 1} of ${levels.length}: ${levels[active].title}`}
+          </p>
         </div>
       </section>
     </MotionConfig>
