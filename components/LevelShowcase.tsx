@@ -727,18 +727,18 @@ const PANEL_STAGGER: Variants = {
 };
 
 const PANEL_RISE: Variants = {
-  hidden: { opacity: 0, y: 26 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.65, ease: EASE } },
+  rest: { opacity: 0.78, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
 };
 
 const POSTER_IN: Variants = {
-  hidden: { opacity: 0, y: 40, scale: 0.965, rotate: 1.4 },
+  rest: { opacity: 0.88, y: 22, scale: 0.98, rotate: 0.8 },
   show: {
     opacity: 1,
     y: 0,
     scale: 1,
     rotate: 0,
-    transition: { duration: 0.8, ease: EASE },
+    transition: { duration: 0.65, ease: EASE },
   },
 };
 
@@ -773,7 +773,7 @@ function Panel({
           className="lv-copy"
           variants={PANEL_STAGGER}
           initial={false}
-          animate="show"
+          animate={active ? "show" : "rest"}
         >
           <motion.p className="lv-kicker" variants={PANEL_RISE}>
             {level.kicker}
@@ -816,7 +816,7 @@ function Panel({
             className="lv-poster"
             variants={POSTER_IN}
             initial={false}
-            animate="show"
+            animate={active ? "show" : "rest"}
           >
             <div className="lv-poster-top">
               <span>numeris</span>
@@ -978,7 +978,7 @@ export function LevelShowcase({
             trigger: section,
             start: "top top",
             end: () => "+=" + getDist(),
-            scrub: 0.12,
+            scrub: true,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               liveRef.current = true;
