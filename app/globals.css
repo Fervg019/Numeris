@@ -195,14 +195,22 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .head-in { display: flex; align-items: center; gap: 18px; height: 66px; }
 
 /* ---------- logo: mark, name and tagline ---------- */
-.logo-mark { display: block; flex: none; }
-.logo-mark .lm-tile { fill: var(--accent); }
+.logo-mark { display: block; flex: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18)); }
+.logo-mark .lm-tile { }
+.logo-mark .lm-highlight {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1;
+}
 .logo-mark .lm-n {
   fill: none;
   stroke: var(--accent-ink);
-  stroke-width: 6.5;
+  stroke-width: 5.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.logo-mark .lm-prime {
+  fill: var(--accent-ink);
+  opacity: 0.85;
 }
 .logo-tag {
   font-family: var(--font-mono);

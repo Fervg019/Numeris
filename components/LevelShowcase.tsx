@@ -351,6 +351,21 @@ function clearTheme() {
   setMetaThemeColor(prefersDark() ? "#0f1411" : "#f4efe4");
 }
 
+const HERO_GLYPHS: { t: string; left: string; top: string; size: string; drift: number }[] = [
+  { t: "∑", left: "5%", top: "20%", size: "clamp(28px, 3vw, 46px)", drift: 9 },
+  { t: "π", left: "10%", top: "58%", size: "clamp(20px, 2vw, 30px)", drift: -11 },
+  { t: "∫", left: "6%", top: "76%", size: "clamp(26px, 3vw, 44px)", drift: 7 },
+  { t: "√x", left: "87%", top: "19%", size: "clamp(20px, 2.2vw, 32px)", drift: -8 },
+  { t: "∞", left: "90%", top: "45%", size: "clamp(22px, 2.4vw, 36px)", drift: 10 },
+  { t: "θ", left: "85%", top: "71%", size: "clamp(20px, 2.2vw, 34px)", drift: -7 },
+  { t: "x²", left: "23%", top: "7%", size: "clamp(16px, 1.6vw, 24px)", drift: 8 },
+  { t: "Δ", left: "73%", top: "8%", size: "clamp(16px, 1.6vw, 24px)", drift: -9 },
+  { t: "a² + b² = c²", left: "11%", top: "90%", size: "clamp(13px, 1.1vw, 16px)", drift: 6 },
+  { t: "dy/dx", left: "80%", top: "90%", size: "clamp(13px, 1.1vw, 16px)", drift: -6 },
+  { t: "λ", left: "48%", top: "12%", size: "clamp(18px, 1.8vw, 28px)", drift: 5 },
+  { t: "eˣ", left: "52%", top: "86%", size: "clamp(18px, 1.8vw, 28px)", drift: -5 },
+];
+
 /* ------------------------------------------------------------------ hero */
 
 const HERO_STAGGER: Variants = {
@@ -366,9 +381,11 @@ const HERO_WORD: Variants = {
 function Hero({
   totalQuestions,
   totalChapters,
+  calm,
 }: {
   totalQuestions: number;
   totalChapters: number;
+  calm: boolean;
 }) {
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -377,21 +394,72 @@ function Hero({
   });
   const copyY = useTransform(scrollYProgress, [0, 1], [0, 80]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.05]);
-  const orbitRotate = useTransform(scrollYProgress, [0, 1], [0, 360]);
+  const glyphY = useTransform(scrollYProgress, [0, 1], [0, -140]);
+  const r1 = useTransform(scrollYProgress, [0, 1], [0, 360]);
+  const r2 = useTransform(scrollYProgress, [0, 1], [0, -180]);
+  const r3 = useTransform(scrollYProgress, [0, 1], [0, 720]);
+  const r4 = useTransform(scrollYProgress, [0, 1], [0, 180]);
 
   return (
-    <section className="hero" ref={heroRef} aria-label="Welcome to Numeris">
-      <motion.div
-        className="hero-orbit"
-        aria-hidden="true"
-        style={{ rotate: orbitRotate }}
-      >
+    <section className={`hero${calm ? " is-calm" : ""}`} ref={heroRef} aria-label="Welcome to Numeris">
+      <div className="hero-orbit" aria-hidden="true">
         <svg viewBox="0 0 720 720" fill="none">
-          <circle className="o-ring" cx="360" cy="360" r="352" />
-          <circle className="o-ring" cx="360" cy="360" r="286" />
-          <circle className="o-dash" cx="360" cy="360" r="230" />
-          <circle className="o-ring" cx="360" cy="360" r="120" opacity="0.6" />
+          <motion.g style={{ rotate: r1, transformOrigin: "360px 360px" }}>
+            <circle className="o-ring" cx="360" cy="360" r="352" />
+          </motion.g>
+          <motion.g style={{ rotate: r2, transformOrigin: "360px 360px" }}>
+            <circle className="o-ring" cx="360" cy="360" r="286" />
+          </motion.g>
+          <motion.g style={{ rotate: r3, transformOrigin: "360px 360px" }}>
+            <circle className="o-dash" cx="360" cy="360" r="230" />
+          </motion.g>
+          <motion.g style={{ rotate: r4, transformOrigin: "360px 360px" }}>
+            <circle className="o-ring" cx="360" cy="360" r="120" opacity="0.6" />
+          </motion.g>
         </svg>
+      </div>
+
+      <motion.div className="hero-glyphs" style={{ y: glyphY }} aria-hidden="true">
+        {HERO_GLYPHS.map((glyph, i) => (
+          <motion.span
+            key={glyph.t + i}
+            className="hero-glyph"
+            style={{ left: glyph.left, top: glyph.top, fontSize: glyph.size }}
+            initial={calm ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            animate={
+              calm
+                ? { opacity: 0.42 }
+                : {
+                    opacity: 0.42,
+                    y: [14, glyph.drift * 0.4, 0],
+                    rotate: [glyph.drift * 0.5, 0, glyph.drift],
+                  }
+            }
+            transition={
+              calm
+                ? { duration: 0.9, delay: 0.4 + i * 0.05, ease: "easeOut" }
+                : {
+                    opacity: { duration: 1.2, delay: 0.5 + i * 0.07, ease: "easeOut" },
+                    y: {
+                      duration: 8 + (i % 4) * 1.3,
+                      repeat: Infinity,
+                      repeatType: "mirror",
+                      ease: "easeInOut",
+                      delay: 0.5 + i * 0.07,
+                    },
+                    rotate: {
+                      duration: 10 + (i % 3) * 1.5,
+                      repeat: Infinity,
+                      repeatType: "mirror",
+                      ease: "easeInOut",
+                      delay: 0.5 + i * 0.07,
+                    },
+                  }
+            }
+          >
+            {glyph.t}
+          </motion.span>
+        ))}
       </motion.div>
 
       <motion.div className="hero-copy" style={{ y: copyY, opacity: copyOpacity }}>
@@ -1061,7 +1129,7 @@ export function LevelShowcase({
   return (
     <MotionConfig reducedMotion="never">
       <SmoothScroll />
-      <Hero totalQuestions={totalQuestions} totalChapters={totalChapters} />
+      <Hero totalQuestions={totalQuestions} totalChapters={totalChapters} calm={calm} />
 
       <section
         className={`levels${calm ? " is-calm" : ""}`}
