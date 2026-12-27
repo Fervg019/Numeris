@@ -12,3 +12,23 @@ export const HERO_GLYPHS: { t: string; left: string; top: string; size: string; 
   { t: "λ", left: "48%", top: "12%", size: "clamp(18px, 1.8vw, 28px)", drift: 5 },
   { t: "eˣ", left: "52%", top: "86%", size: "clamp(18px, 1.8vw, 28px)", drift: -5 },
 ];
+
+/* Extra equations that sit behind the waitlist card at the page bottom. */
+export const BOTTOM_EQUATIONS: {
+  t: string;
+  left: string;
+  top: string;
+  size: string;
+  drift: number;
+}[] = [
+  { t: "x = (−b ± √(b² − 4ac)) / 2a", left: "4%", top: "34%", size: "clamp(11px, 1.05vw, 16px)", drift: 4 },
+  { t: "sin²θ + cos²θ = 1", left: "62%", top: "36%", size: "clamp(11px, 1.05vw, 16px)", drift: -4 },
+  { t: "y = mx + c", left: "30%", top: "64%", size: "clamp(11px, 1.05vw, 16px)", drift: 3 },
+  { t: "A = πr²", left: "72%", top: "62%", size: "clamp(11px, 1.05vw, 16px)", drift: -3 },
+  { t: "∫ xⁿ dx = xⁿ⁺¹ / (n + 1)", left: "16%", top: "48%", size: "clamp(11px, 1.05vw, 16px)", drift: 4 },
+  { t: "V = ⅓πr²h", left: "54%", top: "52%", size: "clamp(11px, 1.05vw, 16px)", drift: -4 },
+  { t: "S = 2πrh + 2πr²", left: "8%", top: "70%", size: "clamp(11px, 1.05vw, 16px)", drift: 3 },
+  { t: "aⁿ × aᵐ = aⁿ⁺ᵐ", left: "76%", top: "78%", size: "clamp(11px, 1.05vw, 16px)", drift: -3 },
+];
+
+export const BOTTOM_GLYPHS = [...HERO_GLYPHS, ...BOTTOM_EQUATIONS];

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LevelShowcase } from "./LevelShowcase";
-import { HERO_GLYPHS } from "@/lib/glyphs";
+import { BOTTOM_GLYPHS } from "@/lib/glyphs";
 import { WaitlistForm } from "./WaitlistForm";
 
 export function HomeIntro({
@@ -16,7 +16,7 @@ export function HomeIntro({
 
       <section className="shell home-waitlist" id="waitlist">
         <div className="waitlist-glyphs" aria-hidden="true">
-          {HERO_GLYPHS.map((glyph, i) => (
+          {BOTTOM_GLYPHS.map((glyph, i) => (
             <span
               key={glyph.t + i}
               className="waitlist-glyph"
