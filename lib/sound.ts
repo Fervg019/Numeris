@@ -1,17 +1,29 @@
-export type Sfx = "tap" | "tick" | "paper" | "good" | "soft" | "finish";
+export type Sfx =
+  | "tap"
+  | "tick"
+  | "paper"
+  | "step"
+  | "good"
+  | "soft"
+  | "missed"
+  | "turn"
+  | "finish";
 
 const KEY = "numeris.sound";
 
 let ctx: AudioContext | null = null;
 let enabled: boolean | null = null;
 let noiseBuffer: AudioBuffer | null = null;
+/* Each play shifts the pitch by up to 3%, so repeated sounds do not wear thin. */
+let pitch = 1;
 
+/* Sound starts off: many students practise in quiet rooms. */
 function readEnabled(): boolean {
-  if (typeof window === "undefined") return true;
+  if (typeof window === "undefined") return false;
   try {
-    return window.localStorage.getItem(KEY) !== "off";
+    return window.localStorage.getItem(KEY) === "on";
   } catch {
-    return true;
+    return false;
   }
 }
 
@@ -54,8 +66,8 @@ function tone(
   const osc = c.createOscillator();
   const gain = c.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(f0, at);
-  if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1, at + dur);
+  osc.frequency.setValueAtTime(f0 * pitch, at);
+  if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(f1 * pitch, at + dur);
   gain.gain.setValueAtTime(0.0001, at);
   gain.gain.exponentialRampToValueAtTime(peak, at + 0.012);
   gain.gain.exponentialRampToValueAtTime(0.0001, at + dur);
@@ -84,7 +96,7 @@ function noise(
   src.loop = true;
   const filter = c.createBiquadFilter();
   filter.type = "bandpass";
-  filter.frequency.value = freq;
+  filter.frequency.value = freq * pitch;
   filter.Q.value = q;
   const gain = c.createGain();
   gain.gain.setValueAtTime(0.0001, at);
@@ -102,31 +114,52 @@ export function playSfx(name: Sfx) {
   if (!isSoundOn()) return;
   const c = getCtx();
   if (!c) return;
+  pitch = 1 + (Math.random() * 0.06 - 0.03);
   const t = c.currentTime + 0.005;
 
   switch (name) {
     case "tap":
-      noise(c, t, 0.032, 0.018, 1300, 1.1);
-      tone(c, "triangle", 392, 224, t, 0.07, 0.045);
+      /* Soft wooden tap, about 40ms. */
+      noise(c, t, 0.04, 0.018, 1100, 1.2);
+      tone(c, "triangle", 380, 240, t, 0.06, 0.04);
       break;
     case "tick":
+      /* Pen tick. The pitch rises with each mark awarded. */
       noise(c, t, 0.018, 0.012, 2200, 2);
       tone(c, "sine", 760, 580, t, 0.05, 0.04);
       break;
     case "paper":
-      noise(c, t, 0.14, 0.032, 1500, 0.8);
-      tone(c, "sine", 330, 262, t, 0.1, 0.016);
+      /* Paper slide for a hint, about 120ms. */
+      noise(c, t, 0.12, 0.03, 1500, 0.8);
+      tone(c, "sine", 330, 262, t, 0.09, 0.015);
+      break;
+    case "step":
+      /* Pencil scratch for each worked step, about 90ms. */
+      noise(c, t, 0.09, 0.022, 3000, 1.6);
+      tone(c, "triangle", 900, 720, t, 0.07, 0.016);
       break;
     case "good":
+      /* Two-note chime: Got it. */
       tone(c, "sine", 587.33, 587.33, t, 0.16, 0.05);
       tone(c, "sine", 880, 880, t + 0.085, 0.3, 0.042);
       tone(c, "triangle", 1174.66, 1174.66, t + 0.085, 0.22, 0.012);
       break;
     case "soft":
-      tone(c, "sine", 277.18, 220, t, 0.16, 0.045);
-      noise(c, t, 0.05, 0.016, 600, 0.8);
+      /* Single neutral note: Partly. */
+      tone(c, "sine", 392, 392, t, 0.18, 0.045);
+      break;
+    case "missed":
+      /* Low soft thud, never a buzzer. */
+      tone(c, "sine", 120, 68, t, 0.16, 0.055);
+      noise(c, t, 0.04, 0.014, 240, 0.8);
+      break;
+    case "turn":
+      /* Page turn: moving to the next question. */
+      noise(c, t, 0.16, 0.028, 1700, 0.7);
+      tone(c, "sine", 300, 235, t, 0.12, 0.016);
       break;
     case "finish":
+      /* Four-note phrase: set complete. */
       [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
         tone(c, "sine", freq, freq, t + i * 0.09, 0.55, 0.038);
       });

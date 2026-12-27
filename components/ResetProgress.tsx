@@ -58,7 +58,7 @@ export function ResetProgress() {
           </div>
           <div className="reset-actions">
             <button type="button" className="btn small" onClick={clear}>
-              Yes, clear my progress
+              Delete my progress
             </button>
             <button
               type="button"

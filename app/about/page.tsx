@@ -19,25 +19,25 @@ export default function AboutPage() {
       eyebrow="About · numeris"
       title="About"
       em="numeris."
-      lede="numeris is a free place to practise exam mathematics, one calm sheet at a time."
+      lede="Free O Level Maths practice with step-by-step marking."
     >
       <h2>What it is</h2>
       <p>
         numeris is a study site for Cambridge mathematics. Cambridge O Level
         Mathematics (4024) is live now, with{" "}
         {totalQuestions.toLocaleString("en-GB")} questions across{" "}
-        {totalChapters} topics. Every question is a clean exam sheet. You can
+        {totalChapters} topics. You can
         take a hint, reveal the worked answer one marking step at a time, and
         mark your own attempt as Got it, Partly or Missed.
       </p>
       <p>
-        Questions you mark Partly or Missed wait in{" "}
-        <Link href="/mistakes">Mistakes</Link> so you can retry them. Your
+        Questions you mark Partly or Missed go on your{" "}
+        <Link href="/mistakes">retry list</Link>. Your
         progress is saved in this browser only. There is no account to make.
       </p>
       <p>
         It is free to use. There are no adverts, no paid plans and no tracking
-        scripts.
+        scripts. numeris is built and run by Fasih Ajmal in Lahore, Pakistan.
       </p>
 
       <h2>Who it is for</h2>
@@ -50,8 +50,7 @@ export default function AboutPage() {
 
       <h2>What is coming next</h2>
       <p>
-        The aim is one path from O Level to Further Maths. Three more levels
-        are on the way:
+        Three more levels are planned:
       </p>
       <ul>
         <li>Add Maths (4037) is in progress.</li>

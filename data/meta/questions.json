@@ -7530,13 +7530,73 @@
    "id": "st2-0072",
    "chapter": "p2-statistics",
    "first_n": "72"
+  },
+  "429d82e69ddd59a126ab6d93f2aba3b0fe6f29c3524839ee38af589d69086145": {
+   "id": "cg-0019",
+   "chapter": "coordinate-geometry",
+   "first_n": "1"
+  },
+  "ff92b677de890cc3571c0e9f629365b56f4788d0bc95db699c3b2b581df262f5": {
+   "id": "cg-0020",
+   "chapter": "coordinate-geometry",
+   "first_n": "2"
+  },
+  "9b502c178db46eb8a7e3f939d0b3fd7fdba357831c65cb007b81f0088bf5b2c2": {
+   "id": "cg-0021",
+   "chapter": "coordinate-geometry",
+   "first_n": "3"
+  },
+  "377d9b01f2721c849782fbb2448aec3c285d49f5a7dfa645770ad61550e7135f": {
+   "id": "cg-0022",
+   "chapter": "coordinate-geometry",
+   "first_n": "4"
+  },
+  "66eafbbfba5ca3b67634d5b09ec88384c4f5ff36684415c8beda9386852c6461": {
+   "id": "cg-0023",
+   "chapter": "coordinate-geometry",
+   "first_n": "5"
+  },
+  "575aacfbfd70d117088f981d787b1eb8b722474ccb0610cbe63ed77f55c4425f": {
+   "id": "cg-0024",
+   "chapter": "coordinate-geometry",
+   "first_n": "6"
+  },
+  "dbe5fb198793881baad7ab1d7e71985efcd21666e1240e5a8db1fe71e3aa12b5": {
+   "id": "cg-0025",
+   "chapter": "coordinate-geometry",
+   "first_n": "7"
+  },
+  "acfa4d1e69901e1a44b0a17634e19ad73bb9a994373bd12e694b78bc26bdc4ba": {
+   "id": "cg-0026",
+   "chapter": "coordinate-geometry",
+   "first_n": "8"
+  },
+  "82092214dc91dabce2f3dbe7cde80df57fd5b802b9d55a969adca0a77df9ed70": {
+   "id": "cg-0027",
+   "chapter": "coordinate-geometry",
+   "first_n": "9"
+  },
+  "465951f05303be141d8b39b90e7c2771ac2934da8526c10d0d033a284cdfa08f": {
+   "id": "cg-0028",
+   "chapter": "coordinate-geometry",
+   "first_n": "10"
+  },
+  "f6d5aacf35218e92f59c70d69cee4e7c05c194d0b47bc82401838aa55f3552a4": {
+   "id": "cg-0029",
+   "chapter": "coordinate-geometry",
+   "first_n": "11"
+  },
+  "5e77ec538a2e830f52708ded329944757fe0a2205b1a04d44a3db0f91247f1d9": {
+   "id": "cg-0030",
+   "chapter": "coordinate-geometry",
+   "first_n": "12"
   }
  },
  "counters": {
   "num": 237,
   "pws": 130,
   "alg": 228,
-  "cg": 18,
+  "cg": 30,
   "geo": 110,
   "tri": 26,
   "men": 43,

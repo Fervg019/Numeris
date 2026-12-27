@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install packages from the lockfile
+        run: npm ci
+
+      - name: Check the question bank and generated files
+        run: python3 scripts/check_content.py
+
+      - name: Check the authored maths with KaTeX
+        run: node scripts/check_math.mjs
+
+      - name: Type check
+        run: ./node_modules/.bin/tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Normal build
+        run: npm run build

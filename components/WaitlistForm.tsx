@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SITE } from "@/lib/site";
 import { playSfx } from "@/lib/sound";
 
@@ -15,6 +15,16 @@ export function WaitlistForm() {
   const [level, setLevel] = useState(LEVELS[0].value);
   const [email, setEmail] = useState("");
   const [opened, setOpened] = useState(false);
+
+  /* A level card on the home page can pick its level before scrolling here. */
+  useEffect(() => {
+    const onPick = (event: Event) => {
+      const value = (event as CustomEvent<string>).detail;
+      if (value && LEVELS.some((item) => item.value === value)) setLevel(value);
+    };
+    window.addEventListener("numeris:waitlist", onPick);
+    return () => window.removeEventListener("numeris:waitlist", onPick);
+  }, []);
 
   const send = (event: React.FormEvent) => {
     event.preventDefault();
@@ -66,7 +76,7 @@ export function WaitlistForm() {
         />
       </div>
       <button type="submit" className="btn">
-        Ask me when it opens
+        Email me when it opens
       </button>
       <p className="form-status" role="status" aria-live="polite">
         {opened

@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { renderMathHtml } from "@/lib/math";
 import {
   buildSteps,
   hintFromKey,
@@ -43,7 +44,13 @@ import {
 } from "./pieces";
 import { SchemeBlock } from "./Scheme";
 
-export type PracticeQuestion = { n: string; marks: number; svg: string[] };
+export type PracticeQuestion = {
+  n: string;
+  marks: number;
+  svg: string[];
+  /** Server-rendered text question (stem, parts, figure). Null for legacy sheets. */
+  bodyHtml?: string | null;
+};
 export type MapQuestion = { id: string; n: string };
 
 type Props = {
@@ -182,7 +189,7 @@ function MapLegend() {
       </li>
       <li>
         <span className="pm-swatch pm-swatch-mistake" aria-hidden="true" />
-        Mistakes
+        Retry
       </li>
       <li>
         <span className="pm-swatch pm-swatch-now" aria-hidden="true" />
@@ -283,9 +290,14 @@ function PracticeView({
   const [zoomOverride, setZoomOverride] = useState<number | null>(
     saved?.zoomOverride ?? null
   );
-  const zoom = zoomOverride ?? (isPhone ? 1.5 : 1);
+  const zoom = zoomOverride ?? 1;
   const [announcement, setAnnouncement] = useState("");
   const [reportOpen, setReportOpen] = useState(false);
+  /* The marking choices stay hidden until the reader presses Mark it. */
+  const [marking, setMarking] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  /* The question map sits behind the "12 / 228" button. */
+  const [mapOpen, setMapOpen] = useState(false);
   const [slowLoading, setSlowLoading] = useState(false);
   const firstSave = useRef(true);
   const mapRef = useRef<HTMLDivElement>(null);
@@ -310,10 +322,11 @@ function PracticeView({
   }, [chapter.slug, legacyPairs]);
 
   useEffect(() => {
+    if (!mapOpen) return;
     const root = layout === "b" ? stripRef.current : mapRef.current;
     const current = root?.querySelector<HTMLElement>('[aria-current="true"]');
     current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [question.id, layout]);
+  }, [question.id, layout, mapOpen]);
 
   const steps = useMemo(() => (keyData ? buildSteps(keyData) : []), [keyData]);
   const totalSteps = steps.length;
@@ -370,10 +383,14 @@ function PracticeView({
   const openAnswer = () => {
     setAnswerOpen(true);
     setRevealed(1);
+    setMarking(false);
     requestKey();
   };
 
-  const hideAnswer = () => setAnswerOpen(false);
+  const hideAnswer = () => {
+    setAnswerOpen(false);
+    setMarking(false);
+  };
 
   const toggleHint = () => {
     if (!hintOpen) requestKey();
@@ -387,14 +404,14 @@ function PracticeView({
     recordDailyMark(question.id);
     /* Bank, chapter and answer-key pages read the v1 done list. */
     toggleDone(chapter.slug, question.n, outcome === "got");
-    playSfx(outcome === "got" ? "good" : "soft");
+    playSfx(outcome === "got" ? "good" : outcome === "partly" ? "soft" : "missed");
     if (outcome === "got" && isLast) {
       window.setTimeout(() => playSfx("finish"), 280);
     }
     setAnnouncement(
       outcome === "got"
         ? "Saved: Got it. A tick was added to the question."
-        : `Saved: ${OUTCOME_LABEL[outcome]}. This question is in Mistakes for a retry.`
+        : `Saved: ${OUTCOME_LABEL[outcome]}. Added to your retry list.`
     );
   };
 
@@ -457,79 +474,13 @@ function PracticeView({
       ? "Maximum zoom · scroll to see all"
       : zoom > 1
         ? "Scroll to see all"
-        : "Question sheet";
+        : question.bodyHtml
+          ? "Question"
+          : "Question sheet";
 
-  /* Actions that sit in the sheet foot, in the order of the work. */
+  /* One main button carries the work: Hint, Show first step, Next step, Mark it. */
   let footMain: ReactNode = null;
-  if (!answerOpen) {
-    footMain = (
-      <>
-        <button
-          type="button"
-          className="btn ghost"
-          aria-expanded={hintOpen}
-          onClick={toggleHint}
-          data-sfx="paper"
-        >
-          {hintOpen ? "Hide hint" : "Hint"}
-        </button>
-        <button type="button" className="btn" onClick={openAnswer} data-sfx="paper">
-          Show answer
-        </button>
-      </>
-    );
-  } else if (keyStatus === "idle" || keyStatus === "loading") {
-    /* Press feedback is instant: the button says what is happening. */
-    footMain = (
-      <>
-        <button
-          type="button"
-          className="btn ghost"
-          aria-expanded={hintOpen}
-          onClick={toggleHint}
-          data-sfx="paper"
-        >
-          {hintOpen ? "Hide hint" : "Hint"}
-        </button>
-        <button type="button" className="btn" disabled aria-busy="true">
-          Loading answer…
-        </button>
-      </>
-    );
-  } else if (keyStatus === "error") {
-    footMain = (
-      <>
-        <span className="pm-state-inline" role="alert">
-          The answer could not load.
-        </span>
-        <button
-          type="button"
-          className="btn ghost small"
-          onClick={requestKey}
-        >
-          Try again
-        </button>
-      </>
-    );
-  } else if (revealed < totalSteps) {
-    footMain = (
-      <>
-        <button type="button" className="btn" onClick={nextStep} data-sfx="tick">
-          Next step
-        </button>
-        <span className="pm-step-count">
-          Step {revealed} of {totalSteps}
-        </span>
-      </>
-    );
-  } else if (!result) {
-    footMain = (
-      <>
-        <span className="pm-selfmark-q">How did you do?</span>
-        <SelfMark value={result} onChoose={choose} />
-      </>
-    );
-  } else {
+  if (result) {
     footMain = (
       <>
         <SelfMark value={result} onChoose={choose} />
@@ -539,10 +490,71 @@ function PracticeView({
         </span>
       </>
     );
+  } else if (!answerOpen) {
+    const loadingStep = hintOpen && (keyStatus === "idle" || keyStatus === "loading");
+    footMain = (
+      <button
+        type="button"
+        className="btn"
+        aria-expanded={hintOpen}
+        onClick={hintOpen ? openAnswer : toggleHint}
+        disabled={loadingStep}
+        aria-busy={loadingStep || undefined}
+        data-sfx={hintOpen ? "step" : "paper"}
+      >
+        {hintOpen ? (loadingStep ? "Loading…" : "Show first step") : "Hint"}
+      </button>
+    );
+  } else if (keyStatus === "idle" || keyStatus === "loading") {
+    footMain = (
+      <button type="button" className="btn" disabled aria-busy="true">
+        Loading…
+      </button>
+    );
+  } else if (keyStatus === "error") {
+    footMain = (
+      <>
+        <span className="pm-state-inline" role="alert">
+          The answer could not load.
+        </span>
+        <button type="button" className="btn ghost small" onClick={requestKey}>
+          Try again
+        </button>
+      </>
+    );
+  } else if (revealed < totalSteps) {
+    footMain = (
+      <button type="button" className="btn" onClick={nextStep} data-sfx="step">
+        Next step
+      </button>
+    );
+  } else if (!marking) {
+    footMain = (
+      <button
+        type="button"
+        className="btn"
+        onClick={() => setMarking(true)}
+        data-sfx="tick"
+      >
+        Mark it
+      </button>
+    );
+  } else {
+    footMain = (
+      <>
+        <span className="pm-selfmark-q">Mark your attempt</span>
+        <SelfMark value={result} onChoose={choose} />
+      </>
+    );
   }
 
   return (
-    <div className="shell practice" data-layout={layout} data-dir={navDir}>
+    <div
+      className="shell practice"
+      data-layout={layout}
+      data-dir={navDir}
+      data-map={mapOpen ? "open" : "closed"}
+    >
       <h1 className="sr-only">
         {chapter.title}: Question {question.n}
       </h1>
@@ -565,6 +577,16 @@ function PracticeView({
               <TickMark />
             </span>
           )}
+          <button
+            type="button"
+            className="pm-map-toggle"
+            aria-expanded={mapOpen}
+            aria-controls="pm-map-panel"
+            aria-label={`Question map, question ${index + 1} of ${total}`}
+            onClick={() => setMapOpen((open) => !open)}
+          >
+            {index + 1} / {total}
+          </button>
           <div
             className="pbar"
             role="progressbar"
@@ -579,9 +601,22 @@ function PracticeView({
         </div>
 
         <div className="pm-tools">
-          <p className="pm-keys">
-            Keyboard: arrow keys move, H opens the hint, A shows the answer.
-          </p>
+          <button
+            type="button"
+            className="pm-help"
+            aria-expanded={helpOpen}
+            aria-controls="pm-help-panel"
+            aria-label="Keyboard shortcuts"
+            onClick={() => setHelpOpen((open) => !open)}
+          >
+            ?
+          </button>
+          {helpOpen && (
+            <p className="pm-keys" id="pm-help-panel">
+              Arrow keys move between questions. H opens the hint. A shows the first
+              step.
+            </p>
+          )}
           <div className="pm-links">
             <button
               type="button"
@@ -596,8 +631,8 @@ function PracticeView({
 
       <div className="pm-cols">
         <div className="pm-main">
-          {layout === "b" && (
-            <div className="pm-strip-wrap">
+          {layout === "b" && mapOpen && (
+            <div className="pm-strip-wrap" id="pm-map-panel">
               <p className="pm-strip-label">Jump to a question</p>
               <nav
                 className="pm-strip"
@@ -662,21 +697,31 @@ function PracticeView({
                 </div>
               </div>
 
-              <div className="q-sheets">
-                {question.svg.map((svg, i) => (
+              {question.bodyHtml ? (
+                <div className="q-sheets">
                   <div
-                    key={i}
-                    className="q-sheet"
+                    className="q-sheet q-sheet-body"
                     style={{ "--zoom": zoom } as CSSProperties}
-                    role="img"
-                    aria-label={`Question ${question.n} sheet${
-                      question.svg.length > 1 ? ` ${i + 1} of ${question.svg.length}` : ""
-                    }`}
-                    tabIndex={0}
-                    dangerouslySetInnerHTML={{ __html: svg }}
+                    dangerouslySetInnerHTML={{ __html: question.bodyHtml }}
                   />
-                ))}
-              </div>
+                </div>
+              ) : (
+                <div className="q-sheets">
+                  {question.svg.map((svg, i) => (
+                    <div
+                      key={i}
+                      className="q-sheet"
+                      style={{ "--zoom": zoom } as CSSProperties}
+                      role="img"
+                      aria-label={`Question ${question.n} sheet${
+                        question.svg.length > 1 ? ` ${i + 1} of ${question.svg.length}` : ""
+                      }`}
+                      tabIndex={0}
+                      dangerouslySetInnerHTML={{ __html: svg }}
+                    />
+                  ))}
+                </div>
+              )}
 
               {hintOpen && (
                 <div className="pm-hint" role="note" aria-label="Hint">
@@ -710,15 +755,21 @@ function PracticeView({
                     </div>
                   ) : (
                     <>
-                      <p className="pm-hint-text">
-                        {hintText ||
-                          (totalSteps === 1
-                            ? "This question has one worked step. Press Show answer when you are ready."
-                            : "No hint is stored for this question. Press Show answer when you are ready.")}
-                      </p>
-                      {hintText && (
+                      {hintText ? (
+                        <p
+                          className="pm-hint-text"
+                          dangerouslySetInnerHTML={{ __html: renderMathHtml(hintText) }}
+                        />
+                      ) : (
+                        <p className="pm-hint-text">
+                          {totalSteps === 1
+                            ? "This question has one worked step. Press Show first step when you are ready."
+                            : "No hint is stored for this question. Press Show first step when you are ready."}
+                        </p>
+                      )}
+                      {hintText && !keyData?.hint && (
                         <p className="pm-hint-note">
-                          This is the first marking step, not the full answer.
+                          That’s the first step. Try the rest yourself.
                         </p>
                       )}
                     </>
@@ -757,8 +808,8 @@ function PracticeView({
                     ) : totalSteps === 0 ? (
                       <>
                         <p className="pm-state">
-                          No worked answer is stored for this question yet. Mark your own
-                          work below.
+                          There’s no worked solution for this one yet. Use the mark scheme
+                          below if shown.
                         </p>
                         {finishNote}
                       </>
@@ -771,7 +822,10 @@ function PracticeView({
                                 {step.kind === "scheme" ? "Mark scheme" : `Step ${i + 1}`}
                               </span>
                               {step.kind === "text" ? (
-                                <p className="pm-step-text">{step.text}</p>
+                                <p
+                                  className="pm-step-text"
+                                  dangerouslySetInnerHTML={{ __html: renderMathHtml(step.text) }}
+                                />
                               ) : (
                                 <SchemeBlock
                                   rows={keyData?.rows ?? []}
@@ -796,6 +850,7 @@ function PracticeView({
                       className="btn ghost"
                       href={hrefFor(prevId)}
                       prefetch={false}
+                      data-sfx="turn"
                       onClick={() => setNavDirection("back")}
                     >
                       ← Previous
@@ -810,6 +865,7 @@ function PracticeView({
                       className={`btn${answerOpen && result ? "" : " ghost"}`}
                       href={hrefFor(nextId)}
                       prefetch={false}
+                      data-sfx="turn"
                     >
                       Next question →
                     </Link>
@@ -828,8 +884,8 @@ function PracticeView({
           </article>
         </div>
 
-        {layout === "a" && (
-          <aside className="pm-aside" aria-label="Question map">
+        {layout === "a" && mapOpen && (
+          <aside className="pm-aside" id="pm-map-panel" aria-label="Question map">
             <QuestionMap
               questions={questions}
               currentId={question.id}
@@ -892,7 +948,7 @@ function FinishNote({
           </Link>
           {retry > 0 && (
             <Link className="btn ghost small" href="/mistakes">
-              Retry mistakes
+              Open retry list
             </Link>
           )}
           {complete && nextChapter && (

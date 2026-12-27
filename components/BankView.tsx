@@ -59,14 +59,13 @@ export function BankView({
   return (
     <>
       <section className="shell bank-head">
-        <p className="eyebrow">Question bank · Cambridge 4024</p>
+        <p className="eyebrow">O Level · 4024</p>
         <div className="bank-intro">
           <h1 className="display small">
-            Choose a <em>chapter</em>.
+            Chapters
           </h1>
           <p className="lede">
-            Work through topics in your own order. Each chapter holds clean
-            exam sheets and its answer key.
+            Start anywhere. Each chapter has its own answer key.
           </p>
         </div>
         <dl className="bank-stats">
@@ -134,7 +133,7 @@ export function BankView({
                 ? "Complete"
                 : doneCount > 0
                   ? `${doneCount} of ${r.questions}`
-                  : "Not started";
+                  : "New";
             const pct = r.questions
               ? Math.round((doneCount / r.questions) * 100)
               : 0;

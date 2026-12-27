@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { allocation, type KeyFile } from "@/lib/key";
 import { progressFor, unlockAt, useProgress } from "@/lib/progress";
 import { SchemeBlock } from "@/components/practice/Scheme";
+import { renderMathHtml } from "@/lib/math";
 
 type Q = { id: string; n: string; marks: number };
 
@@ -146,8 +147,8 @@ export function AnswersView({
                   </span>
                   <span className="key-title">Question {q.n}</span>
                   <span className="key-toggle">
-                    <span className="when-closed">Show answer</span>
-                    <span className="when-open">Hide answer</span>
+                    <span className="when-closed">Show working</span>
+                    <span className="when-open">Hide working</span>
                   </span>
                 </summary>
                 <div className="key-body">
@@ -159,7 +160,7 @@ export function AnswersView({
                   {explanation && (
                     <div className="why-box">
                       <b>How to get the marks</b>
-                      <p>{explanation}</p>
+                      <p dangerouslySetInnerHTML={{ __html: renderMathHtml(explanation) }} />
                     </div>
                   )}
                   {alloc.length > 1 && (

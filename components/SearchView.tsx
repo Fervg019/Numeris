@@ -28,8 +28,8 @@ type IndexFile = {
   questions?: SearchItem[];
 };
 
-/* Each question keeps its pre-built, lower-case search text. */
-type SearchDoc = SearchItem & { hay: string };
+/* Each question keeps its pre-built, lower-case search text and word list. */
+type SearchDoc = SearchItem & { hay: string; words: string[] };
 
 type Status = "loading" | "ready" | "error";
 
@@ -62,6 +62,32 @@ function tokensOf(query: string) {
   return normaliseMath(query)
     .split(/[^\p{L}\p{N}]+/u)
     .filter((token) => token.length >= 2 || /[^\x00-\x7F]/.test(token));
+}
+
+/* True when two words differ by at most one missing, extra or changed letter. */
+function nearWord(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i += 1;
+      j += 1;
+      continue;
+    }
+    edits += 1;
+    if (edits > 1) return false;
+    if (a.length > b.length) i += 1;
+    else if (b.length > a.length) j += 1;
+    else {
+      i += 1;
+      j += 1;
+    }
+  }
+  if (i < a.length || j < b.length) edits += 1;
+  return edits <= 1;
 }
 
 function subscribeLocation(callback: () => void) {
@@ -112,14 +138,18 @@ export function SearchView() {
           flat.push(...data.questions);
         }
         setItems(
-          flat.map((item) => ({
-            ...item,
-            hay: normaliseMath(
+          flat.map((item) => {
+            const hay = normaliseMath(
               `${item.chapter} ${item.slug.replace(/-/g, " ")} ${item.blurb} question ${
                 item.n
               } ${item.text}`
-            ),
-          }))
+            );
+            return {
+              ...item,
+              hay,
+              words: hay.split(/[^\p{L}\p{N}]+/u).filter((word) => word.length >= 3),
+            };
+          })
         );
         setStatus("ready");
       })
@@ -165,10 +195,38 @@ export function SearchView() {
   const { list, total } = useMemo(() => {
     const tokens = tokensOf(query);
     if (status !== "ready" || tokens.length === 0) return { list: [], total: 0 };
-    const matches = items.filter((item) =>
-      tokens.every((token) => item.hay.includes(token))
-    );
-    return { list: matches.slice(0, LIMIT), total: matches.length };
+    const scored: { item: SearchDoc; exact: number }[] = [];
+    for (const item of items) {
+      let exact = 0;
+      let ok = true;
+      for (const token of tokens) {
+        if (item.hay.includes(token)) {
+          exact += 1;
+          continue;
+        }
+        /* Typo tolerance: a word one letter away also matches, from 4 letters up.
+           Compare with the word and with its leading letters, so "quadratc"
+           still finds "quadratics". */
+        if (
+          token.length >= 4 &&
+          item.words.some(
+            (word) =>
+              nearWord(token, word) || nearWord(token, word.slice(0, token.length + 1))
+          )
+        ) {
+          continue;
+        }
+        ok = false;
+        break;
+      }
+      if (ok) scored.push({ item, exact });
+    }
+    /* Exact word matches come first; the rest keep their chapter order. */
+    scored.sort((a, b) => b.exact - a.exact);
+    return {
+      list: scored.slice(0, LIMIT).map((entry) => entry.item),
+      total: scored.length,
+    };
   }, [items, query, status]);
 
   const trimmed = query.trim();
@@ -185,7 +243,7 @@ export function SearchView() {
         : !searching
           ? ""
           : total === 0
-            ? "No questions match."
+            ? "Nothing found. Check the spelling."
             : `${total} ${total === 1 ? "question matches" : "questions match"}.`;
 
   return (
@@ -196,8 +254,7 @@ export function SearchView() {
           Find a <em>question</em>.
         </h1>
         <p className="lede" id="search-hint">
-          Type a word or phrase from a question. Search looks in the question
-          text, the chapter name and description, and the question number.
+          Search by topic, a phrase from the question, or its number.
         </p>
         <form
           className="search-form"
@@ -244,8 +301,8 @@ export function SearchView() {
         )}
         {status === "ready" && searching && total === 0 && (
           <p className="search-status">
-            No questions match “{trimmed}”. Try fewer or different words, or
-            search for a chapter name.
+            Nothing found for “{trimmed}”. Check the spelling, or try a topic name
+            such as “surds”.
           </p>
         )}
         {status === "ready" && total > 0 && (

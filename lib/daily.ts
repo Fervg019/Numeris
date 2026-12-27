@@ -64,7 +64,8 @@ function getSnapshot(): DailyState {
     cachedRaw = raw;
     cached = raw ? parse(raw) : EMPTY;
   }
-  return cached;
+  /* A new day starts from zero. The clock is only read on the client. */
+  return cached.date === todayKey() ? cached : EMPTY;
 }
 
 function emit() {
@@ -99,7 +100,7 @@ function write(state: DailyState) {
 /** Today's marked-question count. A new day starts from zero. */
 export function useDaily(): { count: number; goal: number; met: boolean } {
   const state = useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
-  const count = state.date === todayKey() ? state.ids.length : 0;
+  const count = state.ids.length;
   return { count, goal: DAILY_GOAL, met: count >= DAILY_GOAL };
 }
 

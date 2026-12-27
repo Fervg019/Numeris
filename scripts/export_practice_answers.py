@@ -117,7 +117,17 @@ def main():
                     row["image"] = write_image(row["image"], qid, j)
                     images_written += 1
                 rows.append(row)
-            explanation = explanations.get(str(i + 1)) or explanations.get(str(question["n"]), "")
+            entry = {"id": qid, "rows": rows, "explanation": ""}
+            if question.get("format") == "text":
+                steps = [str(s).strip() for s in question.get("steps", []) if str(s).strip()]
+                entry["explanation"] = "\n".join(steps)
+                entry["hint"] = question.get("hint", "")
+                entry["steps"] = steps
+            else:
+                entry["explanation"] = explanations.get(str(i + 1)) or explanations.get(
+                    str(question["n"]), ""
+                )
+            explanation = entry["explanation"]
             if not explanation:
                 no_explanation += 1
             if any(row.get("image") for row in rows):
@@ -125,7 +135,7 @@ def main():
             out_path = os.path.join(OUT, qid + ".json")
             with open(out_path, "w", encoding="utf-8") as f:
                 json.dump(
-                    {"id": qid, "rows": rows, "explanation": explanation},
+                    entry,
                     f,
                     ensure_ascii=False,
                     separators=(",", ":"),

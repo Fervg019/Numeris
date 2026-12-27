@@ -9,7 +9,7 @@ function subscribeSound(callback: () => void) {
 }
 
 export function SoundToggle() {
-  const on = useSyncExternalStore(subscribeSound, isSoundOn, () => true);
+  const on = useSyncExternalStore(subscribeSound, isSoundOn, () => false);
 
   const toggle = () => {
     const next = !on;

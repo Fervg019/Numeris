@@ -10,6 +10,10 @@ export type QuestionKeyFile = {
   id: string;
   rows: PracticeRow[];
   explanation: string;
+  /** Authored hint for text questions. Falls back to the first step for legacy keys. */
+  hint?: string;
+  /** Authored worked steps for text questions. */
+  steps?: string[];
 };
 
 export type AnswerStep = { kind: "text"; text: string } | { kind: "scheme" };
@@ -31,8 +35,12 @@ export function rowHasContent(row: PracticeRow): boolean {
 }
 
 /** Worked steps, then one final step for the mark scheme block. */
-export function buildSteps(key: Pick<QuestionKeyFile, "rows" | "explanation">): AnswerStep[] {
-  const steps: AnswerStep[] = splitMarkingSteps(key.explanation).map((text) => ({
+export function buildSteps(
+  key: Pick<QuestionKeyFile, "rows" | "explanation" | "steps">
+): AnswerStep[] {
+  const own = (key.steps || []).map((step) => step.trim()).filter(Boolean);
+  const lines = own.length > 0 ? own : splitMarkingSteps(key.explanation);
+  const steps: AnswerStep[] = lines.map((text) => ({
     kind: "text",
     text,
   }));
@@ -41,11 +49,13 @@ export function buildSteps(key: Pick<QuestionKeyFile, "rows" | "explanation">): 
 }
 
 /**
- * A hint is the first marking step, but only when another step follows.
- * Otherwise the hint would give the whole answer, so the caller shows a safe line.
+ * A hint is the authored hint when there is one. Legacy keys use the first
+ * marking step, but only when another step follows.
  */
 export function hintFromKey(key: QuestionKeyFile | null): string {
   if (!key) return "";
+  const own = (key.hint || "").trim();
+  if (own) return own;
   const lines = splitMarkingSteps(key.explanation);
   if (lines.length <= 1) return "";
   return lines[0];

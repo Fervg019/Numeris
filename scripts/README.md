@@ -16,7 +16,29 @@ scripts/
   export_practice_answers.py  writes one answer file per question -> public/answers/q/<id>.json
                  and the printed scheme images -> public/answers/img/
   build_search_index.py  writes the search list -> public/search-index.json
+  build_meta_files.py  writes public/robots.txt and public/sitemap.xml from lib/site.ts
+                       (private mode blocks crawlers and keeps the sitemap empty)
   check_content.py  read-only content check (data, ids, answer files, images, search list)
+
+## Authored text chapters
+
+Chapters that have been rewritten as original content live in `data/original/`.
+Each question is plain text with KaTeX maths in `$...$` (inline) or `$$...$$`
+(display), an optional separate figure with alt text, its own hint, worked steps
+and one answer per part. `build_original.py` checks the source and compiles it
+over the matching chapter in `data/bank/` or `data/bank-p2/`. The legacy sheet
+questions in other chapters are untouched.
+
+```
+python scripts/build_original.py      # data/original/*.json -> data/bank/<slug>.json
+node scripts/check_math.mjs           # every maths snippet must parse with KaTeX
+python scripts/build_meta.py
+python scripts/export_answers.py
+python scripts/export_practice_answers.py
+python scripts/build_search_index.py
+python scripts/build_meta_files.py
+python scripts/check_content.py
+```
   audit_p1.py    read-only sanity report over data/raw-bank/
   audit_p2.py    read-only sanity report over data/raw-bank-p2/
 ```

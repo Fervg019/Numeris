@@ -1,0 +1,345 @@
+{
+ "slug": "coordinate-geometry",
+ "title": "Coordinate geometry",
+ "blurb": "Midpoints, lengths, gradients and the straight line. Original questions written for numeris, with a full worked solution for each.",
+ "paper": 1,
+ "questions": [
+  {
+   "n": "1",
+   "stem": "The points $A(-2, 1)$ and $B(4, 7)$ are joined by a line segment.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 2,
+     "prompt": "Find the coordinates of the midpoint of $AB$.",
+     "answer": "$(1, 4)$"
+    },
+    {
+     "label": "(b)",
+     "marks": 2,
+     "prompt": "Find the gradient of $AB$.",
+     "answer": "$1$"
+    }
+   ],
+   "hint": "The midpoint is the mean of the two $x$-coordinates and the mean of the two $y$-coordinates. For the gradient, divide the change in $y$ by the change in $x$.",
+   "steps": [
+    "(a) Add the $x$-coordinates and halve: $\\frac{-2 + 4}{2} = 1$. Add the $y$-coordinates and halve: $\\frac{1 + 7}{2} = 4$. The midpoint is $(1, 4)$.",
+    "(b) Change in $y$ is $7 - 1 = 6$. Change in $x$ is $4 - (-2) = 6$. Gradient $= \\frac{6}{6} = 1$."
+   ]
+  },
+  {
+   "n": "2",
+   "stem": "The points $P(1, 2)$ and $Q(5, 9)$ are joined by a line segment.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 2,
+     "prompt": "Find the length of $PQ$. Give your answer as a surd in its simplest form.",
+     "answer": "$\\sqrt{65}$"
+    },
+    {
+     "label": "(b)",
+     "marks": 1,
+     "prompt": "Find the gradient of $PQ$.",
+     "answer": "$\\frac{7}{4}$"
+    }
+   ],
+   "hint": "Picture a right-angled triangle with $PQ$ as the hypotenuse. Its two shorter sides are the change in $x$ and the change in $y$.",
+   "steps": [
+    "(a) The change in $x$ is $5 - 1 = 4$ and the change in $y$ is $9 - 2 = 7$. By Pythagoras, $PQ^2 = 4^2 + 7^2 = 16 + 49 = 65$, so $PQ = \\sqrt{65}$.",
+    "Check the surd: $65 = 5 \\times 13$ has no square factor, so $\\sqrt{65}$ is already in its simplest form.",
+    "(b) Gradient $= \\frac{9 - 2}{5 - 1} = \\frac{7}{4}$."
+   ]
+  },
+  {
+   "n": "3",
+   "stem": "A straight line passes through $A(2, 5)$ and $B(6, 13)$.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 2,
+     "prompt": "Find the gradient of $AB$.",
+     "answer": "$2$"
+    },
+    {
+     "label": "(b)",
+     "marks": 2,
+     "prompt": "Find the equation of the line in the form $y = mx + c$.",
+     "answer": "$y = 2x + 1$"
+    },
+    {
+     "label": "(c)",
+     "marks": 1,
+     "prompt": "Show that the point $C(10, 21)$ lies on the line.",
+     "answer": "$2(10) + 1 = 21$"
+    }
+   ],
+   "hint": "Find the gradient from the two points first. Then put the gradient and the coordinates of one point into $y = mx + c$ and solve for $c$.",
+   "steps": [
+    "(a) Gradient $= \\frac{13 - 5}{6 - 2} = \\frac{8}{4} = 2$.",
+    "(b) With $m = 2$ the line is $y = 2x + c$. Put $x = 2$, $y = 5$: $5 = 2(2) + c$, so $c = 1$. The line is $y = 2x + 1$.",
+    "Check with $B$: when $x = 6$, $2(6) + 1 = 13$. Correct.",
+    "(c) When $x = 10$, $y = 2(10) + 1 = 21$. This is the $y$-value of $C$, so $C(10, 21)$ lies on the line."
+   ]
+  },
+  {
+   "n": "4",
+   "stem": "The line $l$ has equation $y = 3x - 4$. The line $m$ is parallel to $l$ and passes through the point $(2, 7)$.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 2,
+     "prompt": "Find the equation of $m$ in the form $y = mx + c$.",
+     "answer": "$y = 3x + 1$"
+    },
+    {
+     "label": "(b)",
+     "marks": 2,
+     "prompt": "Find the coordinates of the point where $m$ crosses the $x$-axis.",
+     "answer": "$\\left(-\\frac{1}{3}, 0\\right)$"
+    }
+   ],
+   "hint": "Parallel lines have the same gradient. A point on the $x$-axis has $y = 0$.",
+   "steps": [
+    "(a) Parallel lines have equal gradients, so $m$ has gradient $3$. Write $y = 3x + c$ and put in $(2, 7)$: $7 = 3(2) + c$, so $c = 1$. Hence $y = 3x + 1$.",
+    "(b) On the $x$-axis, $y = 0$: $0 = 3x + 1$, so $3x = -1$ and $x = -\\frac{1}{3}$. The point is $\\left(-\\frac{1}{3}, 0\\right)$."
+   ]
+  },
+  {
+   "n": "5",
+   "stem": "The triangle $ABC$ has vertices $A(0, 1)$, $B(4, 3)$ and $C(6, -1)$.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 2,
+     "prompt": "Show that angle $ABC$ is $90^\\circ$.",
+     "answer": "The gradients of $AB$ and $BC$ are $\\frac{1}{2}$ and $-2$; their product is $-1$."
+    },
+    {
+     "label": "(b)",
+     "marks": 2,
+     "prompt": "Find the area of triangle $ABC$.",
+     "answer": "$10$ square units"
+    }
+   ],
+   "hint": "Two lines are perpendicular when the product of their gradients is $-1$. If the angle at $B$ is a right angle, then $AB$ and $BC$ are the base and the height.",
+   "steps": [
+    "(a) Gradient of $AB = \\frac{3 - 1}{4 - 0} = \\frac{2}{4} = \\frac{1}{2}$. Gradient of $BC = \\frac{-1 - 3}{6 - 4} = \\frac{-4}{2} = -2$.",
+    "The product of the gradients is $\\frac{1}{2} \\times (-2) = -1$, so $AB$ is perpendicular to $BC$. Angle $ABC = 90^\\circ$.",
+    "(b) $AB = \\sqrt{4^2 + 2^2} = \\sqrt{20}$ and $BC = \\sqrt{2^2 + (-4)^2} = \\sqrt{20}$.",
+    "Area $= \\frac{1}{2} \\times AB \\times BC = \\frac{1}{2} \\times \\sqrt{20} \\times \\sqrt{20} = \\frac{1}{2} \\times 20 = 10$ square units."
+   ]
+  },
+  {
+   "n": "6",
+   "stem": "The points $A(-3, 2)$ and $B(5, 6)$ are joined by a line segment. The point $M$ is the midpoint of $AB$.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 1,
+     "prompt": "Find the coordinates of $M$.",
+     "answer": "$(1, 4)$"
+    },
+    {
+     "label": "(b)",
+     "marks": 3,
+     "prompt": "Find the equation of the perpendicular bisector of $AB$. Give your answer in the form $y = mx + c$.",
+     "answer": "$y = -2x + 6$"
+    },
+    {
+     "label": "(c)",
+     "marks": 1,
+     "prompt": "The perpendicular bisector crosses the $x$-axis at $D$. Find the coordinates of $D$.",
+     "answer": "$(3, 0)$"
+    }
+   ],
+   "hint": "The perpendicular bisector passes through the midpoint of $AB$. Its gradient is the negative reciprocal of the gradient of $AB$.",
+   "steps": [
+    "(a) $M = \\left(\\frac{-3 + 5}{2}, \\frac{2 + 6}{2}\\right) = (1, 4)$.",
+    "(b) Gradient of $AB = \\frac{6 - 2}{5 - (-3)} = \\frac{4}{8} = \\frac{1}{2}$. The perpendicular gradient is $-2$.",
+    "The line passes through $M(1, 4)$: $y = -2x + c$, so $4 = -2(1) + c$ and $c = 6$. The perpendicular bisector is $y = -2x + 6$.",
+    "(c) Put $y = 0$: $0 = -2x + 6$, so $2x = 6$ and $x = 3$. The point is $D(3, 0)$."
+   ]
+  },
+  {
+   "n": "7",
+   "stem": "The quadrilateral $ABCD$ has vertices $A(-2, -1)$, $B(2, 3)$, $C(6, -1)$ and $D(2, -5)$, as shown.",
+   "figure": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 344 344\" role=\"presentation\" aria-hidden=\"true\" focusable=\"false\"><line x1=\"16\" y1=\"16\" x2=\"16\" y2=\"328\" class=\"grid\"/><line x1=\"42\" y1=\"16\" x2=\"42\" y2=\"328\" class=\"grid\"/><line x1=\"68\" y1=\"16\" x2=\"68\" y2=\"328\" class=\"grid\"/><line x1=\"94\" y1=\"16\" x2=\"94\" y2=\"328\" class=\"grid\"/><line x1=\"120\" y1=\"16\" x2=\"120\" y2=\"328\" class=\"axis\"/><line x1=\"146\" y1=\"16\" x2=\"146\" y2=\"328\" class=\"grid\"/><line x1=\"172\" y1=\"16\" x2=\"172\" y2=\"328\" class=\"grid\"/><line x1=\"198\" y1=\"16\" x2=\"198\" y2=\"328\" class=\"grid\"/><line x1=\"224\" y1=\"16\" x2=\"224\" y2=\"328\" class=\"grid\"/><line x1=\"250\" y1=\"16\" x2=\"250\" y2=\"328\" class=\"grid\"/><line x1=\"276\" y1=\"16\" x2=\"276\" y2=\"328\" class=\"grid\"/><line x1=\"302\" y1=\"16\" x2=\"302\" y2=\"328\" class=\"grid\"/><line x1=\"328\" y1=\"16\" x2=\"328\" y2=\"328\" class=\"grid\"/><line x1=\"16\" y1=\"328\" x2=\"328\" y2=\"328\" class=\"grid\"/><line x1=\"16\" y1=\"302\" x2=\"328\" y2=\"302\" class=\"grid\"/><line x1=\"16\" y1=\"276\" x2=\"328\" y2=\"276\" class=\"grid\"/><line x1=\"16\" y1=\"250\" x2=\"328\" y2=\"250\" class=\"grid\"/><line x1=\"16\" y1=\"224\" x2=\"328\" y2=\"224\" class=\"grid\"/><line x1=\"16\" y1=\"198\" x2=\"328\" y2=\"198\" class=\"grid\"/><line x1=\"16\" y1=\"172\" x2=\"328\" y2=\"172\" class=\"grid\"/><line x1=\"16\" y1=\"146\" x2=\"328\" y2=\"146\" class=\"axis\"/><line x1=\"16\" y1=\"120\" x2=\"328\" y2=\"120\" class=\"grid\"/><line x1=\"16\" y1=\"94\" x2=\"328\" y2=\"94\" class=\"grid\"/><line x1=\"16\" y1=\"68\" x2=\"328\" y2=\"68\" class=\"grid\"/><line x1=\"16\" y1=\"42\" x2=\"328\" y2=\"42\" class=\"grid\"/><line x1=\"16\" y1=\"16\" x2=\"328\" y2=\"16\" class=\"grid\"/><line x1=\"68\" y1=\"172\" x2=\"172\" y2=\"68\" class=\"seg\"/><line x1=\"172\" y1=\"68\" x2=\"276\" y2=\"172\" class=\"seg\"/><line x1=\"276\" y1=\"172\" x2=\"172\" y2=\"276\" class=\"seg\"/><line x1=\"172\" y1=\"276\" x2=\"68\" y2=\"172\" class=\"seg\"/><text x=\"16\" y=\"158\" text-anchor=\"middle\">-4</text><text x=\"68\" y=\"158\" text-anchor=\"middle\">-2</text><text x=\"172\" y=\"158\" text-anchor=\"middle\">2</text><text x=\"224\" y=\"158\" text-anchor=\"middle\">4</text><text x=\"276\" y=\"158\" text-anchor=\"middle\">6</text><text x=\"328\" y=\"158\" text-anchor=\"middle\">8</text><text x=\"115\" y=\"305\" text-anchor=\"end\">-6</text><text x=\"115\" y=\"253\" text-anchor=\"end\">-4</text><text x=\"115\" y=\"201\" text-anchor=\"end\">-2</text><text x=\"115\" y=\"97\" text-anchor=\"end\">2</text><text x=\"115\" y=\"45\" text-anchor=\"end\">4</text><text x=\"115\" y=\"158\" text-anchor=\"end\">O</text><circle cx=\"68\" cy=\"172\" r=\"3.4\" class=\"pt\"/><text x=\"60\" y=\"188\" text-anchor=\"end\" class=\"plabel\">A</text><circle cx=\"172\" cy=\"68\" r=\"3.4\" class=\"pt\"/><text x=\"172\" y=\"60\" text-anchor=\"middle\" class=\"plabel\">B</text><circle cx=\"276\" cy=\"172\" r=\"3.4\" class=\"pt\"/><text x=\"284\" y=\"188\" text-anchor=\"start\" class=\"plabel\">C</text><circle cx=\"172\" cy=\"276\" r=\"3.4\" class=\"pt\"/><text x=\"172\" y=\"290\" text-anchor=\"middle\" class=\"plabel\">D</text></svg>",
+    "alt": "Grid showing quadrilateral A B C D with A at minus 2 comma minus 1, B at 2 comma 3, C at 6 comma minus 1 and D at 2 comma minus 5."
+   },
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 1,
+     "prompt": "Find the coordinates of the midpoint of $BD$.",
+     "answer": "$(2, -1)$"
+    },
+    {
+     "label": "(b)",
+     "marks": 1,
+     "prompt": "Find the length of the diagonal $AC$.",
+     "answer": "$8$"
+    },
+    {
+     "label": "(c)",
+     "marks": 3,
+     "prompt": "Describe the quadrilateral $ABCD$ as precisely as you can. Give a reason for your answer.",
+     "answer": "A square: the diagonals are equal in length (both $8$), perpendicular, and they bisect each other."
+    }
+   ],
+   "hint": "Work out the midpoint and the length of each diagonal. Then compare the two diagonals: are they equal, perpendicular, and do they share a midpoint?",
+   "steps": [
+    "(a) Midpoint of $BD = \\left(\\frac{2 + 2}{2}, \\frac{3 + (-5)}{2}\\right) = (2, -1)$.",
+    "(b) $A(-2, -1)$ and $C(6, -1)$ have the same $y$-coordinate, so $AC = 6 - (-2) = 8$.",
+    "(c) The midpoint of $AC$ is $\\left(\\frac{-2 + 6}{2}, -1\\right) = (2, -1)$, the same as the midpoint of $BD$. So the diagonals bisect each other.",
+    "$AC$ is horizontal and $BD$ is vertical, so the diagonals are perpendicular. $BD = 3 - (-5) = 8 = AC$, so the diagonals are equal.",
+    "A quadrilateral whose diagonals are equal, perpendicular and bisect each other is a square. So $ABCD$ is a square."
+   ]
+  },
+  {
+   "n": "8",
+   "stem": "The line $L$ passes through $A(-1, 5)$ and $B(3, -3)$.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 2,
+     "prompt": "Find the equation of $L$ in the form $ax + by = c$, where $a$, $b$ and $c$ are integers.",
+     "answer": "$2x + y = 3$"
+    },
+    {
+     "label": "(b)",
+     "marks": 3,
+     "prompt": "Find the coordinates of the point where $L$ meets the line $y = x - 3$.",
+     "answer": "$(2, -1)$"
+    }
+   ],
+   "hint": "Find the gradient and the $y$-intercept, then rearrange. At the meeting point both equations give the same $y$, so set the two expressions equal.",
+   "steps": [
+    "(a) Gradient $= \\frac{-3 - 5}{3 - (-1)} = \\frac{-8}{4} = -2$. So $y = -2x + c$. Put $A(-1, 5)$: $5 = -2(-1) + c$, so $c = 3$ and $y = -2x + 3$.",
+    "Rearrange: $2x + y = 3$.",
+    "(b) At the meeting point, $-2x + 3 = x - 3$. So $6 = 3x$ and $x = 2$.",
+    "Then $y = 2 - 3 = -1$. Check on $L$: $2(2) + (-1) = 3$. The point is $(2, -1)$."
+   ]
+  },
+  {
+   "n": "9",
+   "stem": "A straight line has gradient $-\\frac{4}{3}$ and passes through the point $(3, -2)$.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 2,
+     "prompt": "Find the equation of the line in the form $y = mx + c$.",
+     "answer": "$y = -\\frac{4}{3}x + 2$"
+    },
+    {
+     "label": "(b)",
+     "marks": 2,
+     "prompt": "Find the coordinates of the point where the line crosses the $x$-axis.",
+     "answer": "$\\left(\\frac{3}{2}, 0\\right)$"
+    }
+   ],
+   "hint": "Put the coordinates of the known point into $y = mx + c$ to find $c$. On the $x$-axis, $y = 0$.",
+   "steps": [
+    "(a) $y = -\\frac{4}{3}x + c$. Put $x = 3$, $y = -2$: $-2 = -\\frac{4}{3}(3) + c = -4 + c$, so $c = 2$. Hence $y = -\\frac{4}{3}x + 2$.",
+    "(b) Put $y = 0$: $0 = -\\frac{4}{3}x + 2$, so $\\frac{4}{3}x = 2$ and $x = 2 \\times \\frac{3}{4} = \\frac{3}{2}$.",
+    "The point is $\\left(\\frac{3}{2}, 0\\right)$, that is $(1.5, 0)$."
+   ]
+  },
+  {
+   "n": "10",
+   "stem": "The points $A(1, 1)$, $B(5, 1)$ and $C(5, 5)$ are three vertices of a rectangle $ABCD$, as shown.",
+   "figure": {
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 272 272\" role=\"presentation\" aria-hidden=\"true\" focusable=\"false\"><line x1=\"16\" y1=\"16\" x2=\"16\" y2=\"256\" class=\"grid\"/><line x1=\"46\" y1=\"16\" x2=\"46\" y2=\"256\" class=\"axis\"/><line x1=\"76\" y1=\"16\" x2=\"76\" y2=\"256\" class=\"grid\"/><line x1=\"106\" y1=\"16\" x2=\"106\" y2=\"256\" class=\"grid\"/><line x1=\"136\" y1=\"16\" x2=\"136\" y2=\"256\" class=\"grid\"/><line x1=\"166\" y1=\"16\" x2=\"166\" y2=\"256\" class=\"grid\"/><line x1=\"196\" y1=\"16\" x2=\"196\" y2=\"256\" class=\"grid\"/><line x1=\"226\" y1=\"16\" x2=\"226\" y2=\"256\" class=\"grid\"/><line x1=\"256\" y1=\"16\" x2=\"256\" y2=\"256\" class=\"grid\"/><line x1=\"16\" y1=\"256\" x2=\"256\" y2=\"256\" class=\"grid\"/><line x1=\"16\" y1=\"226\" x2=\"256\" y2=\"226\" class=\"axis\"/><line x1=\"16\" y1=\"196\" x2=\"256\" y2=\"196\" class=\"grid\"/><line x1=\"16\" y1=\"166\" x2=\"256\" y2=\"166\" class=\"grid\"/><line x1=\"16\" y1=\"136\" x2=\"256\" y2=\"136\" class=\"grid\"/><line x1=\"16\" y1=\"106\" x2=\"256\" y2=\"106\" class=\"grid\"/><line x1=\"16\" y1=\"76\" x2=\"256\" y2=\"76\" class=\"grid\"/><line x1=\"16\" y1=\"46\" x2=\"256\" y2=\"46\" class=\"grid\"/><line x1=\"16\" y1=\"16\" x2=\"256\" y2=\"16\" class=\"grid\"/><line x1=\"76\" y1=\"196\" x2=\"196\" y2=\"196\" class=\"seg\"/><line x1=\"196\" y1=\"196\" x2=\"196\" y2=\"76\" class=\"seg\"/><text x=\"106\" y=\"238\" text-anchor=\"middle\">2</text><text x=\"166\" y=\"238\" text-anchor=\"middle\">4</text><text x=\"226\" y=\"238\" text-anchor=\"middle\">6</text><text x=\"41\" y=\"169\" text-anchor=\"end\">2</text><text x=\"41\" y=\"109\" text-anchor=\"end\">4</text><text x=\"41\" y=\"49\" text-anchor=\"end\">6</text><text x=\"41\" y=\"238\" text-anchor=\"end\">O</text><circle cx=\"76\" cy=\"196\" r=\"3.4\" class=\"pt\"/><text x=\"68\" y=\"210\" text-anchor=\"end\" class=\"plabel\">A</text><circle cx=\"196\" cy=\"196\" r=\"3.4\" class=\"pt\"/><text x=\"204\" y=\"210\" text-anchor=\"start\" class=\"plabel\">B</text><circle cx=\"196\" cy=\"76\" r=\"3.4\" class=\"pt\"/><text x=\"204\" y=\"68\" text-anchor=\"start\" class=\"plabel\">C</text></svg>",
+    "alt": "Grid showing A at 1 comma 1, B at 5 comma 1 and C at 5 comma 5, with the sides A B and B C drawn."
+   },
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 1,
+     "prompt": "Write down the coordinates of $D$.",
+     "answer": "$(1, 5)$"
+    },
+    {
+     "label": "(b)",
+     "marks": 2,
+     "prompt": "Find the length of the diagonal $AC$. Give your answer as a surd in its simplest form.",
+     "answer": "$4\\sqrt{2}$"
+    },
+    {
+     "label": "(c)",
+     "marks": 1,
+     "prompt": "The diagonals meet at $M$. Find the coordinates of $M$.",
+     "answer": "$(3, 3)$"
+    }
+   ],
+   "hint": "Sketch the rectangle on a grid. In a rectangle the diagonals are equal in length, and they bisect each other.",
+   "steps": [
+    "(a) $ABCD$ is a rectangle, so $D$ is directly above $A$ and level with $C$: $D(1, 5)$.",
+    "(b) $AC^2 = (5 - 1)^2 + (5 - 1)^2 = 16 + 16 = 32$, so $AC = \\sqrt{32} = \\sqrt{16 \\times 2} = 4\\sqrt{2}$.",
+    "(c) The diagonals bisect each other, so $M$ is the midpoint of $AC$: $M = \\left(\\frac{1 + 5}{2}, \\frac{1 + 5}{2}\\right) = (3, 3)$."
+   ]
+  },
+  {
+   "n": "11",
+   "stem": "The point $P$ lies on the line through $A(1, 2)$ and $B(4, 8)$.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 1,
+     "prompt": "Find the gradient of the line $AB$.",
+     "answer": "$2$"
+    },
+    {
+     "label": "(b)",
+     "marks": 2,
+     "prompt": "Find the equation of the line $AB$.",
+     "answer": "$y = 2x$"
+    },
+    {
+     "label": "(c)",
+     "marks": 1,
+     "prompt": "The $x$-coordinate of $P$ is $13$. Find the $y$-coordinate of $P$.",
+     "answer": "$26$"
+    }
+   ],
+   "hint": "Find the gradient and then the equation of the line. Use the equation to go from the given $x$-value to $y$.",
+   "steps": [
+    "(a) Gradient $= \\frac{8 - 2}{4 - 1} = \\frac{6}{3} = 2$.",
+    "(b) $y = 2x + c$. Put $A(1, 2)$: $2 = 2(1) + c$, so $c = 0$ and $y = 2x$.",
+    "(c) When $x = 13$, $y = 2 \\times 13 = 26$."
+   ]
+  },
+  {
+   "n": "12",
+   "stem": "The triangle $PQR$ has vertices $P(1, 1)$, $Q(5, 4)$ and $R(4, 5)$.",
+   "parts": [
+    {
+     "label": "(a)",
+     "marks": 1,
+     "prompt": "Find the gradient of $QR$.",
+     "answer": "$-1$"
+    },
+    {
+     "label": "(b)",
+     "marks": 2,
+     "prompt": "Find the equation of the line through $P$ that is parallel to $QR$. Give your answer in the form $y = mx + c$.",
+     "answer": "$y = -x + 2$"
+    },
+    {
+     "label": "(c)",
+     "marks": 2,
+     "prompt": "Show that triangle $PQR$ is isosceles.",
+     "answer": "$PQ = PR = 5$"
+    }
+   ],
+   "hint": "Parallel lines share the same gradient. For part (c), use the distance formula on two sides; a triangle is isosceles when two sides are equal in length.",
+   "steps": [
+    "(a) Gradient of $QR = \\frac{5 - 4}{4 - 5} = \\frac{1}{-1} = -1$.",
+    "(b) The parallel line has gradient $-1$ and passes through $P(1, 1)$: $y = -x + c$, so $1 = -1 + c$ and $c = 2$. The line is $y = -x + 2$.",
+    "(c) $PQ^2 = (5 - 1)^2 + (4 - 1)^2 = 16 + 9 = 25$, so $PQ = 5$.",
+    "$PR^2 = (4 - 1)^2 + (5 - 1)^2 = 9 + 16 = 25$, so $PR = 5$. Since $PQ = PR$, triangle $PQR$ is isosceles."
+   ]
+  }
+ ]
+}

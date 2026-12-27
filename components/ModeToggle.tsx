@@ -12,12 +12,14 @@ type ViewTransitionDocument = Document & {
   };
 };
 
-const THEME_COLOR: Record<Mode, string> = { light: "#f4efe4", dark: "#13140f" };
+const FALLBACK: Record<Mode, string> = { light: "#f4efe4", dark: "#0f1411" };
 
+/* Each level has its own dark palette, so read the page colour from the theme. */
 function setThemeColor(mode: Mode) {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", THEME_COLOR[mode]);
+    ?.setAttribute("content", bg || FALLBACK[mode]);
 }
 
 function subscribeMode(callback: () => void) {
@@ -59,8 +61,7 @@ export function ModeToggle() {
     };
 
     const doc = document as ViewTransitionDocument;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = reduce ? undefined : doc.startViewTransition?.bind(doc);
+    const start = doc.startViewTransition?.bind(doc);
     if (!start) {
       apply();
       return;

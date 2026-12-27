@@ -53,9 +53,8 @@
 .pm-keys {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--faint);
 }
 
@@ -75,9 +74,8 @@
   background: none;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -246,9 +244,8 @@
 .pm-strip-label {
   margin: 0 0 8px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--faint);
 }
 
@@ -311,10 +308,9 @@
 .pm-hint-title {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -342,9 +338,8 @@
   background: transparent;
   cursor: pointer;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -404,9 +399,8 @@
   display: block;
   margin-bottom: 5px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--second);
 }
 
@@ -439,7 +433,7 @@
   width: auto;
   min-width: 26px;
   flex: none;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--second);
 }
 
@@ -454,7 +448,7 @@
 .pm-scheme-row .answer-line .amk {
   flex: none;
   margin-left: auto;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--second);
   white-space: nowrap;
 }
@@ -487,9 +481,8 @@
 
 .pm-step-count {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -873,3 +866,167 @@ html[data-mode="dark"] .pm-dialog::backdrop {
     padding: 18px 16px 20px;
   }
 }
+
+/* ---------- text questions (authored content) ---------- */
+
+.q-sheet-body {
+  padding: 18px 20px 20px;
+  max-height: none;
+  font-size: calc(16px * var(--zoom, 1));
+  line-height: 1.65;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.q-sheet-body .q-figure {
+  margin: 0 auto 18px;
+  max-width: 340px;
+}
+
+.q-sheet-body .q-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.q-figure svg .grid { stroke: var(--line-soft); stroke-width: 1; }
+.q-figure svg .axis { stroke: var(--muted); stroke-width: 1.5; }
+.q-figure svg .seg { stroke: var(--ink); stroke-width: 2; fill: none; }
+.q-figure svg .pt { fill: var(--accent); }
+.q-figure svg text { font-family: var(--font-mono); fill: var(--muted); font-size: 12px; }
+.q-figure svg .plabel { fill: var(--ink); font-size: 13px; font-weight: 600; }
+
+.q-sheet-body .q-stem {
+  margin: 0 0 12px;
+}
+
+.q-sheet-body .q-parts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.q-sheet-body .q-part {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  align-items: baseline;
+}
+
+.q-sheet-body .q-part-label {
+  font-weight: 600;
+}
+
+.q-sheet-body .q-part-marks {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.q-sheet-body .katex-display {
+  margin: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+@media (max-width: 760px) {
+  .q-sheet-body {
+    padding: 12px 12px 14px;
+    font-size: calc(15.5px * var(--zoom, 1));
+  }
+
+  .q-sheet-body .q-figure {
+    max-width: 260px;
+  }
+}
+
+/* ---------- design pass: one main action, quiet map, amber partly ---------- */
+.pm-tools { flex-wrap: wrap; }
+.pm-map-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.pm-map-toggle:hover { background: var(--sheet); border-color: var(--ink); }
+.pm-map-toggle[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pm-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.pm-help:hover, .pm-help[aria-expanded="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: var(--sheet);
+}
+.pm-keys {
+  display: block;
+  flex: 1 1 100%;
+  order: 3;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.pm-hint, .pm-step { animation: pm-rise 220ms var(--ease-out) both; }
+@keyframes pm-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (min-width: 981px) {
+  .practice[data-map="closed"] .pm-cols {
+    grid-template-columns: minmax(0, 860px);
+    justify-content: center;
+  }
+}
+.pm-choice:hover { translate: 0 -1px; scale: 1; }
+.pm-choice:active { translate: 0 0; scale: 0.98; transition-duration: 0.09s; }
+.pm-choice-partly.is-on,
+.pm-choice-partly.is-on:hover {
+  background: var(--partly-soft);
+  border-color: var(--partly);
+  color: var(--partly);
+}
+
+/* Colour roles: green for marks and correct, rust only for missed. */
+.pm-tick { color: var(--accent); }
+.pm-step-label { color: var(--muted); font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
+.pm-hint-title { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.pm-scheme-row .answer-line .lbl { color: var(--muted); }
+.pm-scheme-row .answer-line .amk { color: var(--accent); }
+.pm-textbtn, .answer-head button { color: var(--muted); }
+.pm-textbtn:hover, .answer-head button:hover { color: var(--ink); }
+.answer-head, .pm-textbtn, .answer-head button { font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }

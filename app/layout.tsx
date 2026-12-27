@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Newsreader } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
 import { Motion } from "@/components/Motion";
 import { Sound } from "@/components/Sound";
 import { SITE } from "@/lib/site";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import "./practice.css";
+import "./levels.css";
 
 const display = Newsreader({
   subsets: ["latin"],
@@ -21,16 +23,9 @@ const body = Inter({
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
-const title = "numeris · Mathematics from O Level to Further Maths";
+const title = "Cambridge O Level Maths (4024) practice · numeris";
 const description =
-  "Practise Cambridge O Level Mathematics (4024) free: exam-style questions with hints, step-by-step answers and mistake retries. Add Maths, A Level and Further Maths are on the way.";
+  "Free Cambridge O Level Maths (4024) practice with hints, step-by-step solutions and a retry list.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -51,7 +46,7 @@ export const metadata: Metadata = {
         url: "/og.png",
         width: 1200,
         height: 630,
-        alt: "numeris · From O Level to Further. Free O Level Mathematics practice.",
+        alt: "numeris: free O Level Maths practice.",
       },
     ],
   },
@@ -63,14 +58,14 @@ export const metadata: Metadata = {
   },
 };
 
-const themeBoot = `try{var d=document.documentElement,l=localStorage.getItem('numeris.level');if(l)d.dataset.theme=l;var dark=localStorage.getItem('numeris.mode')==='dark';if(dark)d.dataset.mode='dark';var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.setAttribute('content',dark?'#13140f':'#f4efe4');}catch(e){}try{var d=document.documentElement;d.classList.add('motion-pending');var go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove('motion-pending');d.classList.add('motion-ready');});});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}`;
+const themeBoot = `try{var d=document.documentElement,l=localStorage.getItem('numeris.level');if(l)d.dataset.theme=l;var dark=localStorage.getItem('numeris.mode')==='dark';if(dark)d.dataset.mode='dark';var m=document.querySelector('meta[name="theme-color"]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.setAttribute('content',dark?'#0f1411':'#f4efe4');}catch(e){}try{var d=document.documentElement;d.classList.add('motion-pending');var go=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.remove('motion-pending');d.classList.add('motion-ready');});});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
       data-theme="o"
-      className={`${display.variable} ${body.variable} ${mono.variable}`}
+      className={`${display.variable} ${body.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -9,13 +9,32 @@ export type SchemeRow = {
   image?: string;
 };
 
+export type QuestionPart = {
+  label: string;
+  marks: number;
+  prompt: string;
+};
+
+export type QuestionFigure = {
+  svg: string;
+  alt: string;
+};
+
 export type Question = {
   n: string;
   id: string;
   marks: number;
+  /** Legacy: printed question sheets as vector markup, one per sheet. */
   svg: string[];
   text: string;
   answers: SchemeRow[];
+  /** "text" for authored questions stored as text plus KaTeX maths. */
+  format?: "text";
+  stem?: string;
+  parts?: QuestionPart[];
+  figure?: QuestionFigure;
+  hint?: string;
+  steps?: string[];
 };
 
 export type Paper = 1 | 2;
@@ -105,7 +124,7 @@ export function chaptersOf(paper: Paper): Chapter[] {
       index: 0,
       blurb: raw.blurb || "",
       paper,
-      questions: raw.questions.map((q) => ({ ...q, id: "" })),
+      questions: raw.questions.map((q) => ({ ...q, svg: q.svg ?? [], id: "" })),
     } as Chapter;
   });
 

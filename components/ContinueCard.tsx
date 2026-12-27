@@ -42,10 +42,7 @@ export function ContinueCard({
     <section className="shell continue-wrap" aria-label="Your progress">
       <div className="continue-card">
         <div className="continue-copy">
-          <p className="eyebrow">Welcome back</p>
-          <h2>
-            Pick up where you <em>left off</em>.
-          </h2>
+          <h2>Pick up where you left off.</h2>
           <p className="continue-stats">
             <b>{done.toLocaleString("en-GB")}</b> of{" "}
             {totalQuestions.toLocaleString("en-GB")} marked Got it
@@ -79,8 +76,8 @@ export function ContinueCard({
             </div>
             <p className="daily-note">
               {daily.met
-                ? "Goal met. Come back tomorrow and mark 3 more."
-                : `Mark ${daily.goal} questions today. Come back tomorrow for 3 more.`}
+                ? "That’s today’s 3 done. See you tomorrow."
+                : `Try ${daily.goal} questions today.`}
             </p>
           </div>
 
@@ -96,7 +93,7 @@ export function ContinueCard({
             )}
             {mistakes > 0 ? (
               <Link className="btn ghost" href="/mistakes">
-                Retry mistakes
+                Open retry list
               </Link>
             ) : null}
           </div>

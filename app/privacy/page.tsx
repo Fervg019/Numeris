@@ -49,7 +49,7 @@ export default function PrivacyPage() {
         This information is kept in your browser (local storage and session
         storage). It is not sent to us, and we cannot read it. You can clear it
         at any time with <b>Reset progress</b> on the{" "}
-        <Link href="/mistakes">Mistakes</Link> page, or by clearing site data in
+        <Link href="/mistakes">Retry</Link> page, or by clearing site data in
         your browser.
       </p>
 

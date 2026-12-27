@@ -62,7 +62,7 @@ export function MistakesView({ chapters }: { chapters: MistakesChapter[] }) {
   return (
     <section className="shell mistakes-body">
       {!hydrated && showLoading && (
-        <p className="mistakes-status">Loading your mistakes…</p>
+        <p className="mistakes-status">Loading your retry list…</p>
       )}
 
       {hydrated && total === 0 && (

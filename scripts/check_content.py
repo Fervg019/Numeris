@@ -35,6 +35,51 @@ def load(path):
         return json.load(f)
 
 
+def check_text_question(where, question):
+    """Text questions need a stem, marked parts, their own hint, steps and answers."""
+    parts = question.get("parts") or []
+    if not (question.get("stem") or "").strip():
+        fail(f"{where}: text question has no stem")
+    if not parts:
+        fail(f"{where}: text question has no parts")
+        return
+    total = 0
+    answers = {str(a.get("part") or ""): a for a in question.get("answers", [])}
+    for i, part in enumerate(parts):
+        label = part.get("label") or f"part {i + 1}"
+        if not (part.get("prompt") or "").strip():
+            fail(f"{where}: {label} has no prompt")
+        row = answers.get(str(part.get("label") or ""))
+        if not row or not (row.get("answer") or "").strip():
+            fail(f"{where}: {label} has no answer")
+        marks = int(part.get("marks") or 0)
+        if marks <= 0:
+            fail(f"{where}: {label} has no marks")
+        total += marks
+    if total != int(question.get("marks") or 0):
+        fail(f"{where}: part marks add to {total}, question says {question.get('marks')}")
+    hint = (question.get("hint") or "").strip()
+    steps = [str(s).strip() for s in question.get("steps") or [] if str(s).strip()]
+    if not hint:
+        fail(f"{where}: text question has no hint")
+    if not steps:
+        fail(f"{where}: text question has no worked steps")
+    if hint and steps and hint == steps[0]:
+        fail(f"{where}: hint repeats the first worked step")
+    figure = question.get("figure") or {}
+    if figure and (not (figure.get("alt") or "").strip() or not (figure.get("svg") or "").strip()):
+        fail(f"{where}: figure needs both svg and alt text")
+    texts = [("stem", question.get("stem")), ("hint", hint)]
+    texts += [(f"prompt {p.get('label')}", p.get("prompt")) for p in parts]
+    texts += [
+        (f"answer {a.get('part')}", a.get("answer")) for a in question.get("answers", [])
+    ]
+    texts += [(f"step {i + 1}", s) for i, s in enumerate(steps)]
+    for name, value in texts:
+        if (value or "").count("$") % 2:
+            fail(f"{where}: {name} has an odd number of $ signs")
+
+
 def main():
     meta_ids_path = os.path.join(REPO, "data", "meta", "ids.json")
     if not os.path.isfile(meta_ids_path):
@@ -104,7 +149,10 @@ def main():
                 if qid in seen_ids:
                     fail(f"{where}: id is used more than once")
                 seen_ids.add(qid)
-                if not question.get("svg"):
+                is_text = question.get("format") == "text"
+                if is_text:
+                    check_text_question(where, question)
+                elif not question.get("svg"):
                     fail(f"{where}: no question sheet")
                 if int(question.get("marks") or 0) <= 0:
                     fail(f"{where}: marks are not above zero")
@@ -120,6 +168,11 @@ def main():
                 key = load(key_path)
                 if key.get("id") != qid:
                     fail(f"{where}: answer file id does not match")
+                if is_text and (not (key.get("hint") or "").strip() or not key.get("steps")):
+                    fail(
+                        f"{where}: answer file is missing the hint or worked steps. "
+                        "Run python scripts/export_practice_answers.py."
+                    )
                 for j, row in enumerate(key.get("rows", [])):
                     answer = (row.get("answer") or "").strip()
                     if answer == "—":

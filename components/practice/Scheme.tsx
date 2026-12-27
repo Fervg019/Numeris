@@ -1,3 +1,4 @@
+import { renderMathHtml } from "@/lib/math";
 import { rowHasContent, type PracticeRow } from "@/lib/practice-key";
 
 /** Mark scheme rows: part, answer, marks, notes and printed scheme images. */
@@ -21,8 +22,18 @@ export function SchemeBlock({
           <div className="pm-scheme-row" key={i}>
             {(row.part || answerText || row.marks != null) && (
               <div className="answer-line">
-                {row.part && <span className="lbl">{row.part}</span>}
-                {answerText && <span className="val">{row.answer}</span>}
+                {row.part && (
+                  <span
+                    className="lbl"
+                    dangerouslySetInnerHTML={{ __html: renderMathHtml(row.part) }}
+                  />
+                )}
+                {answerText && (
+                  <span
+                    className="val"
+                    dangerouslySetInnerHTML={{ __html: renderMathHtml(row.answer) }}
+                  />
+                )}
                 {row.marks != null && (
                   <span className="amk">
                     [{row.marks} {row.marks === 1 ? "mark" : "marks"}]
@@ -30,7 +41,12 @@ export function SchemeBlock({
                 )}
               </div>
             )}
-            {row.notes && <p className="pm-note">{row.notes}</p>}
+            {row.notes && (
+              <p
+                className="pm-note"
+                dangerouslySetInnerHTML={{ __html: renderMathHtml(row.notes) }}
+              />
+            )}
             {row.image && (
               // eslint-disable-next-line @next/next/no-img-element -- scheme crops are static files or data URLs
               <img

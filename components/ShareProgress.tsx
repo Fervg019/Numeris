@@ -87,8 +87,7 @@ export function ShareProgress({
       <div>
         <h2 id="share-title">Share your progress</h2>
         <p>
-          Send a short summary to a friend, a parent or your teacher. It only
-          includes your totals, not your answers.
+          Send your totals to a parent, teacher or friend. Your answers aren’t included.
         </p>
       </div>
       <p className="share-summary">{summary}</p>

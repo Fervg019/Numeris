@@ -72,14 +72,14 @@ export function ChapterView({
                 </h2>
                 <p>
                   {retry > 0
-                    ? `${retry} ${retry === 1 ? "question is" : "questions are"} still waiting in Mistakes for a retry.`
-                    : "Nothing is waiting in Mistakes for this chapter."}
+                    ? `${retry} ${retry === 1 ? "question is" : "questions are"} still on your retry list.`
+                    : "Nothing from this chapter is on your retry list."}
                 </p>
               </div>
               <div className="chapter-done-actions">
                 {retry > 0 && (
                   <Link className="btn small" href="/mistakes">
-                    Retry mistakes
+                    Retry these
                   </Link>
                 )}
                 {nextChapter ? (
@@ -149,7 +149,7 @@ export function ChapterView({
                 ? "Start question 1"
                 : done === total
                   ? "Review from the start"
-                  : "Continue where you stopped"}
+                  : "Continue"}
             </Link>
           </div>
 

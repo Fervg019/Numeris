@@ -16,7 +16,7 @@ export default function ContactPage() {
       eyebrow="Contact"
       title="Get in"
       em="touch."
-      lede="Found a problem in a question? Want to know when Add Maths or A Level opens? Send us a message."
+      lede="Spotted a wrong answer or a broken question? Tell us."
     >
       <h2>Send a message</h2>
       <p>
@@ -43,8 +43,7 @@ export default function ContactPage() {
 
       <h2>How quickly we reply</h2>
       <p>
-        numeris is run by a small independent team, so replies usually take a
-        few days. If you are under 18, please ask a parent or guardian before
+        Replies usually take a few days. If you are under 18, please ask a parent or guardian before
         you email us. Do not send passwords, payment details or other private
         information. Read our <Link href="/privacy">privacy policy</Link> to see
         how we handle your email.

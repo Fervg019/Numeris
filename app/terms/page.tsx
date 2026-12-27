@@ -20,9 +20,9 @@ export default function TermsPage() {
     >
       <h2>Using numeris</h2>
       <p>
-        numeris is a free study site for Cambridge mathematics. By using the
-        site you agree to these terms. If you do not agree, please do not use
-        the site.
+        numeris is a free study site for Cambridge mathematics. It is run by
+        Fasih Ajmal, based in Lahore, Pakistan. By using the site you agree to
+        these terms. If you do not agree, please do not use the site.
       </p>
       <p>
         The site is free to use. There is no account, no subscription and no
@@ -33,8 +33,8 @@ export default function TermsPage() {
 
       <h2>Study aid, not an exam board</h2>
       <p>
-        The questions, worked answers and mark notes are study aids. Answers are
-        checked with care, but they may contain mistakes. Marking is done by you,
+        The questions, worked answers and mark notes are study aids. Some answers
+        may contain mistakes. Marking is done by you,
         not by a teacher or exam board. Only the exam board can award a grade.
         Always compare with the official mark scheme and the guidance from your
         school.
@@ -89,8 +89,8 @@ export default function TermsPage() {
       <h2>Changes and governing law</h2>
       <p>
         We may update these terms as the site changes. The date at the top shows
-        when they last changed. These terms are governed by the laws of England
-        and Wales. If you have a question, please{" "}
+        when they last changed. These terms are governed by the laws of
+        Pakistan. If you have a question, please{" "}
         <Link href="/contact">contact us</Link>.
       </p>
     </PageShell>

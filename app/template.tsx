@@ -1,4 +1,4 @@
-/* Remounts on each navigation, so the page body slides in on every page change. */
+/* Plain wrapper: pages no longer slide on every navigation. */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return <div className="page-enter">{children}</div>;
+  return <>{children}</>;
 }

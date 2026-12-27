@@ -29,18 +29,20 @@ def main():
                 continue
             with open(os.path.join(bank, file), encoding="utf-8") as f:
                 chapter = json.load(f)
-            rows = {
-                q["n"]: [
-                    {k: v for k, v in a.items() if k != "image"}
-                    for a in q["answers"]
-                ]
-                for q in chapter["questions"]
-            }
             exp_path = os.path.join(EXPLANATIONS, chapter["slug"] + ".json")
             explanations = {}
             if os.path.exists(exp_path):
                 with open(exp_path, encoding="utf-8") as f:
                     explanations = json.load(f)
+            rows = {}
+            for q in chapter["questions"]:
+                rows[q["n"]] = [
+                    {k: v for k, v in a.items() if k != "image"}
+                    for a in q.get("answers", [])
+                ]
+                if q.get("format") == "text":
+                    steps = [str(s).strip() for s in q.get("steps", []) if str(s).strip()]
+                    explanations[q["n"]] = "\n".join(steps)
             with open(os.path.join(OUT, chapter["slug"] + ".json"), "w", encoding="utf-8") as f:
                 json.dump({"rows": rows, "explanations": explanations}, f, ensure_ascii=False)
             total += len(rows)

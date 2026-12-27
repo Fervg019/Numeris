@@ -12,8 +12,7 @@ export default function NotFound() {
             This page is <em>missing</em>.
           </h1>
           <p className="lede">
-            The chapter or question you asked for is not in the question bank.
-            Check the address, or start again from the home page.
+            We couldn’t find that page. Check the address or go to the question bank.
           </p>
           <div className="hero-actions">
             <Link className="btn" href="/">

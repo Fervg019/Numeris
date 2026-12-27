@@ -1,0 +1,337 @@
+/* =========================================================================
+   HOME OPENING — sticky four-level page turner, smooth scroll, symbols
+   Loaded after globals.css, so these rules refine the opening.
+   ========================================================================= */
+
+/* ---------- headings: one voice, no styled last word ---------- */
+h1 em,
+h2 em,
+h3 em,
+.display em,
+h2.sect em,
+.chapter-done h2 em,
+.continue-copy h2 em,
+.lv-title em {
+  font-style: inherit;
+  font-weight: inherit;
+  color: inherit;
+}
+.display em { display: inline; position: static; }
+.display em::after { content: none; }
+
+/* ---------- Locomotive Scroll / Lenis ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+html.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+html.lenis.lenis-stopped {
+  overflow: hidden;
+}
+html.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* ---------- welcome hero: trimmed to the title, copy and one action ---------- */
+.hero {
+  padding: 64px 24px 72px;
+}
+
+/* ---------- the four-level page turner ---------- */
+.levels {
+  position: relative;
+}
+
+/* CSS sticky holds the stage on screen for the whole horizontal journey. */
+.lv-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+}
+
+.lv-inner {
+  max-width: calc(var(--shell) + 120px);
+  padding: 82px clamp(88px, 8vw, 132px) 88px;
+}
+
+/* Titles wait for the panel to arrive, then GSAP SplitText lifts the letters. */
+.motion-ready .lv-title { opacity: 0; }
+.motion-ready .lv-panel.on .lv-title {
+  opacity: 1;
+  transition: opacity 0.2s var(--ease-out);
+}
+
+/* ---------- floating mathematical symbols ---------- */
+.lv-symbols {
+  position: absolute;
+  inset: -4%;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+.lv-symbol {
+  position: absolute;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--lv-ink);
+  opacity: 0.1;
+  white-space: nowrap;
+  will-change: transform;
+}
+.lv-symbol.is-accent {
+  color: var(--lv-accent);
+  opacity: 0.22;
+}
+
+/* Endless life for the symbols, emblem and boss glow. CSS keyframes do this
+   work, so the drift always plays. It starts when a panel is in view and
+   rests in calm mode. */
+@keyframes lv-symbol-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--dx, 0px), var(--dy, 12px), 0) rotate(var(--rot, 6deg)); }
+}
+.levels:not(.is-calm) .lv-panel.on .lv-symbol {
+  animation: lv-symbol-drift var(--dur, 10s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes lv-aura {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.levels:not(.is-calm) .lv-panel.on .lv-boss-aura {
+  animation: lv-aura 5.5s ease-in-out infinite;
+  transform-origin: 68% 46%;
+}
+@keyframes lv-spin { to { transform: rotate(360deg); } }
+@keyframes lv-spin-rev { to { transform: rotate(-360deg); } }
+.boss-orbit, .boss-core { transform-box: fill-box; transform-origin: 50% 50%; }
+.levels:not(.is-calm) .lv-panel.on .boss-orbit { animation: lv-spin 40s linear infinite; }
+.levels:not(.is-calm) .lv-panel.on .boss-core { animation: lv-spin-rev 28s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .levels .lv-panel.on .lv-symbol,
+  .levels .lv-panel.on .lv-boss-aura,
+  .levels .lv-panel.on .boss-orbit,
+  .levels .lv-panel.on .boss-core { animation: none; }
+}
+.lv-panel[data-level="add"] .lv-symbol { opacity: 0.12; }
+.lv-panel[data-level="a"] .lv-symbol { opacity: 0.13; }
+.lv-panel[data-level="f"] .lv-symbol { opacity: 0.15; }
+.lv-panel[data-level="f"] .lv-symbol.is-accent { opacity: 0.32; }
+
+/* ---------- level arrows, both sides of the stage ---------- */
+.lv-arrow {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transform: translateY(-50%);
+  transition:
+    background 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out),
+    color 0.25s var(--ease-out),
+    opacity 0.25s var(--ease-out),
+    scale 0.25s var(--spring);
+}
+.lv-arrow.prev { left: clamp(14px, 2.2vw, 34px); }
+.lv-arrow.next { right: clamp(14px, 2.2vw, 34px); }
+.lv-arrow svg { display: block; }
+.lv-arrow:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  scale: 1.07;
+}
+.lv-arrow:active:not(:disabled) {
+  scale: 0.93;
+  transition-duration: 0.1s;
+}
+.lv-arrow:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+
+/* ---------- progress: a quiet line and a step count ---------- */
+.lv-progress {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.lv-progress-count { white-space: nowrap; }
+.lv-progress-line {
+  position: relative;
+  width: clamp(120px, 16vw, 220px);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.lv-progress-line i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* ---------- dark mode: each level keeps its own palette ---------- */
+html[data-mode="dark"] .lv-panel[data-level="o"] {
+  --lv-bg: #0f1411;
+  --lv-bg-deep: #0a0e0c;
+  --lv-sheet: #151b17;
+  --lv-ink: #e8efe8;
+  --lv-muted: #9aab9e;
+  --lv-line: #27342c;
+  --lv-line-soft: #1c2720;
+  --lv-accent: #7fcfa4;
+  --lv-accent-ink: #07130d;
+  --lv-accent-soft: #16261d;
+  background:
+    radial-gradient(70% 60% at 82% 18%, color-mix(in srgb, var(--lv-accent) 14%, transparent), transparent 65%),
+    var(--lv-bg);
+}
+html[data-mode="dark"] .lv-panel[data-level="add"] {
+  --lv-bg: #0d0e1c;
+  --lv-bg-deep: #090a14;
+  --lv-sheet: #141629;
+  --lv-ink: #e8e9f8;
+  --lv-muted: #9a9dbd;
+  --lv-line: #272b4c;
+  --lv-line-soft: #1a1d36;
+  --lv-accent: #9aa0ff;
+  --lv-accent-ink: #0a0b20;
+  --lv-accent-soft: #1c1f3e;
+  background:
+    radial-gradient(70% 60% at 82% 18%, color-mix(in srgb, var(--lv-accent) 16%, transparent), transparent 65%),
+    var(--lv-bg);
+}
+html[data-mode="dark"] .lv-panel[data-level="a"] {
+  --lv-bg: #131211;
+  --lv-bg-deep: #0c0b0a;
+  --lv-sheet: #1a1817;
+  --lv-ink: #f0ece6;
+  --lv-muted: #b0a69c;
+  --lv-line: #332d29;
+  --lv-line-soft: #241f1c;
+  --lv-accent: #e88a5a;
+  --lv-accent-ink: #1a0d06;
+  --lv-accent-soft: #2c1c13;
+  background:
+    radial-gradient(70% 60% at 82% 18%, color-mix(in srgb, var(--lv-accent) 16%, transparent), transparent 65%),
+    var(--lv-bg);
+}
+html[data-mode="dark"] .lv-panel[data-level="f"] {
+  --lv-bg: #080908;
+  --lv-bg-deep: #050605;
+  --lv-sheet: #101210;
+  --lv-ink: #ecebe3;
+  --lv-muted: #9a9d92;
+  --lv-line: #262a24;
+  --lv-line-soft: #1b1e19;
+  --lv-accent: #c9f04a;
+  --lv-accent-ink: #101208;
+  --lv-accent-soft: #1c2410;
+}
+
+/* Dark panels keep the paper poster readable without the glow washing out. */
+html[data-mode="dark"] .lv-panel[data-level="o"] .lv-poster,
+html[data-mode="dark"] .lv-panel[data-level="add"] .lv-poster,
+html[data-mode="dark"] .lv-panel[data-level="a"] .lv-poster {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 34px 70px -44px #000;
+}
+html[data-mode="dark"] .lv-panel[data-level="o"] .lv-topics li,
+html[data-mode="dark"] .lv-panel[data-level="add"] .lv-topics li,
+html[data-mode="dark"] .lv-panel[data-level="a"] .lv-topics li {
+  background: color-mix(in srgb, var(--lv-sheet) 70%, transparent);
+}
+
+/* ---------- waitlist: a full screen of calm after the final level ---------- */
+.home-waitlist {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - 88px);
+  margin-top: 0;
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+.home-waitlist .waitlist-card { width: 100%; }
+
+/* ---------- compact desktops: keep the stage and arrows, shrink the copy ---------- */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .lv-inner {
+    gap: 28px;
+    padding: 72px clamp(84px, 7.5vw, 96px) 72px;
+  }
+  .lv-kicker { font-size: 13px; margin-bottom: 6px; }
+  .lv-title { font-size: clamp(40px, 5.4vw, 60px); }
+  .lv-desc { margin-top: 12px; font-size: 14.5px; line-height: 1.55; }
+  .lv-topics { margin-top: 14px; gap: 6px; }
+  .lv-topics li { padding: 4px 9px; font-size: 12px; }
+  .lv-actions { margin-top: 18px; }
+}
+
+/* ---------- phones: a native horizontal swipe with scroll-snap ---------- */
+@media (max-width: 899px) {
+  .levels { height: auto !important; }
+  .lv-sticky {
+    position: static;
+    height: auto;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .lv-sticky::-webkit-scrollbar { display: none; }
+  .lv-track { height: auto; }
+  .lv-inner {
+    grid-template-columns: 1fr;
+    align-content: center;
+    max-width: none;
+    padding: 84px 22px 96px;
+  }
+  .lv-arrow,
+  .lv-progress { display: none; }
+  .lv-title { font-size: clamp(46px, 11vw, 88px); }
+  .home-waitlist {
+    min-height: 0;
+    margin-top: 44px;
+    padding-top: 0;
+    padding-bottom: 56px;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero { padding: 44px 18px 64px; }
+}

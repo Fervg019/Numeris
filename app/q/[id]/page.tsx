@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { allChapters, getQuestionById } from "@/lib/bank";
 import { Head, Foot } from "@/components/Chrome";
 import { Practice } from "@/components/practice/Practice";
+import { questionBodyHtml } from "@/lib/question";
 
 export function generateStaticParams() {
   return allChapters().flatMap((c) => c.questions.map((q) => ({ id: q.id })));
@@ -45,7 +46,7 @@ export default async function QuestionPage({
 
   return (
     <>
-      <Head active="bank" context={chapter.title} />
+      <Head active="bank" context={chapter.title} hideTabs />
       <main id="main" tabIndex={-1}>
         <Practice
           chapter={{
@@ -59,6 +60,7 @@ export default async function QuestionPage({
             n: question.n,
             marks: question.marks,
             svg: question.svg,
+            bodyHtml: questionBodyHtml(question),
           }}
           questions={chapter.questions.map((q) => ({ id: q.id, n: q.n }))}
           index={index}
