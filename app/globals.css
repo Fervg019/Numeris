@@ -2124,7 +2124,17 @@ h1 em, h2 em, h3 em, .display em, h2.sect em, .continue-copy h2 em {
 }
 
 .try-section, .home-chapters, .home-waitlist { margin-top: 44px; }
-.home-waitlist { padding-bottom: 56px; }
+ .home-waitlist { padding-bottom: 56px; position: relative; overflow: clip; }
+.waitlist-glyphs {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0.35;
+}
+.waitlist-glyphs .hero-glyph { color: var(--ink); }
+.home-waitlist .waitlist-card { position: relative; z-index: 1; }
 .try-head {
   display: flex;
   align-items: baseline;

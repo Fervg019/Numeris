@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LevelShowcase } from "./LevelShowcase";
+import { HERO_GLYPHS } from "@/lib/glyphs";
 import { WaitlistForm } from "./WaitlistForm";
 
 export function HomeIntro({
@@ -14,6 +15,17 @@ export function HomeIntro({
       <LevelShowcase totalQuestions={totalQuestions} totalChapters={totalChapters} />
 
       <section className="shell home-waitlist" id="waitlist">
+        <div className="waitlist-glyphs" aria-hidden="true">
+          {HERO_GLYPHS.map((glyph, i) => (
+            <span
+              key={glyph.t + i}
+              className="hero-glyph"
+              style={{ left: glyph.left, top: glyph.top, fontSize: glyph.size }}
+            >
+              {glyph.t}
+            </span>
+          ))}
+        </div>
         <div className="waitlist-card">
           <div className="waitlist-copy">
             <h2 className="sect">Waiting for another level?</h2>
