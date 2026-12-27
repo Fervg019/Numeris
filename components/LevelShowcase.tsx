@@ -642,6 +642,9 @@ const SYMBOLS: Record<LevelKey, SymbolSpec[]> = {
     { t: "÷", left: 42, top: 92, size: "clamp(20px, 2.2vw, 34px)", drift: 12, rot: -6, dur: 10.5 },
     { t: "%", left: 27, top: 9, size: "clamp(16px, 1.8vw, 26px)", drift: 10, rot: 9, dur: 9 },
     { t: "3.14", left: 93, top: 42, size: "clamp(13px, 1.3vw, 19px)", drift: 12, rot: -4, dur: 11 },
+        { t: "2πr", left: 55, top: 30, size: "clamp(14px, 1.4vw, 22px)", drift: 13, rot: 5, dur: 10 },
+        { t: "½", left: 30, top: 50, size: "clamp(20px, 2.2vw, 34px)", drift: 11, rot: -7, dur: 9.5 },
+        { t: "∠", left: 78, top: 55, size: "clamp(18px, 2vw, 30px)", drift: 12, rot: 6, dur: 10.5 },
   ],
   add: [
     { t: "log₂ x", left: 4, top: 12, size: "clamp(16px, 1.8vw, 28px)", drift: 16, rot: -6, dur: 10 },
@@ -655,6 +658,9 @@ const SYMBOLS: Record<LevelKey, SymbolSpec[]> = {
     { t: "cos θ", left: 5, top: 40, size: "clamp(15px, 1.6vw, 24px)", drift: 14, rot: 6, dur: 10 },
     { t: "2ˣ", left: 70, top: 16, size: "clamp(16px, 1.8vw, 28px)", drift: 14, rot: -5, dur: 10.5 },
     { t: "°", left: 34, top: 86, size: "clamp(18px, 2vw, 30px)", drift: 12, rot: 10, dur: 9.5 },
+        { t: "f(x)", left: 50, top: 48, size: "clamp(16px, 1.7vw, 26px)", drift: 13, rot: -4, dur: 10, tint: "accent" },
+        { t: "x³", left: 33, top: 33, size: "clamp(18px, 2vw, 30px)", drift: 11, rot: 7, dur: 9.5 },
+        { t: "90°", left: 62, top: 18, size: "clamp(16px, 1.7vw, 26px)", drift: 12, rot: -5, dur: 10.5 },
   ],
   a: [
     { t: "dy/dx", left: 4, top: 11, size: "clamp(20px, 2.4vw, 38px)", drift: 16, rot: -6, dur: 10, tint: "accent" },
@@ -669,6 +675,9 @@ const SYMBOLS: Record<LevelKey, SymbolSpec[]> = {
     { t: "√(1 − x²)", left: 90, top: 58, size: "clamp(15px, 1.5vw, 22px)", drift: 14, rot: -6, dur: 10 },
     { t: "logₐ x", left: 24, top: 74, size: "clamp(15px, 1.5vw, 23px)", drift: 14, rot: 5, dur: 9.5 },
     { t: "∑ 1/r!", left: 52, top: 8, size: "clamp(15px, 1.6vw, 24px)", drift: 12, rot: -7, dur: 9, tint: "accent" },
+        { t: "f′(x)", left: 50, top: 50, size: "clamp(16px, 1.7vw, 26px)", drift: 13, rot: -4, dur: 10, tint: "accent" },
+        { t: "∫g(x)dx", left: 30, top: 40, size: "clamp(14px, 1.4vw, 22px)", drift: 12, rot: 6, dur: 10.5 },
+        { t: "lim", left: 65, top: 60, size: "clamp(16px, 1.7vw, 26px)", drift: 11, rot: -6, dur: 9.5 },
   ],
   f: [
     { t: "det(A − λI) = 0", left: 4, top: 10, size: "clamp(13px, 1.4vw, 21px)", drift: 16, rot: -5, dur: 10, tint: "accent" },
@@ -686,6 +695,9 @@ const SYMBOLS: Record<LevelKey, SymbolSpec[]> = {
     { t: "iħ ∂ψ/∂t", left: 91, top: 20, size: "clamp(13px, 1.4vw, 21px)", drift: 12, rot: -5, dur: 10.5 },
     { t: "arg(z) = θ", left: 80, top: 90, size: "clamp(13px, 1.4vw, 21px)", drift: 14, rot: 4, dur: 11 },
     { t: "M = [a b; c d]", left: 38, top: 6, size: "clamp(12px, 1.2vw, 18px)", drift: 12, rot: -4, dur: 9.5 },
+        { t: "∇f", left: 50, top: 50, size: "clamp(18px, 2vw, 30px)", drift: 13, rot: -4, dur: 10, tint: "accent" },
+        { t: "∂u/∂t", left: 35, top: 45, size: "clamp(14px, 1.4vw, 22px)", drift: 12, rot: 6, dur: 10.5 },
+        { t: "λ₁,λ₂", left: 60, top: 30, size: "clamp(14px, 1.4vw, 22px)", drift: 11, rot: -6, dur: 9.5 },
   ],
 };
 
