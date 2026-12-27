@@ -46,6 +46,7 @@ html.lenis.lenis-smooth iframe {
 .levels {
   position: relative;
 }
+.lv-track { will-change: transform; }
 
 /* CSS sticky holds the stage on screen for the whole horizontal journey. */
 .lv-sticky {
@@ -61,12 +62,8 @@ html.lenis.lenis-smooth iframe {
   padding: 82px clamp(88px, 8vw, 132px) 88px;
 }
 
-/* Titles wait for the panel to arrive, then GSAP SplitText lifts the letters. */
-.motion-ready .lv-title { opacity: 0; }
-.motion-ready .lv-panel.on .lv-title {
-  opacity: 1;
-  transition: opacity 0.2s var(--ease-out);
-}
+/* Panel copy is visible straight away; no blank frames while turning. */
+.motion-ready .lv-title { opacity: 1; }
 
 /* ---------- floating mathematical symbols ---------- */
 .lv-symbols {
@@ -142,7 +139,6 @@ html.lenis.lenis-smooth iframe {
   background: color-mix(in srgb, var(--bg) 84%, transparent);
   color: var(--ink);
   cursor: pointer;
-  backdrop-filter: blur(10px);
   transform: translateY(-50%);
   transition:
     background 0.25s var(--ease-out),

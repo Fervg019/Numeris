@@ -14,7 +14,6 @@ import {
 import {
   MotionConfig,
   motion,
-  useInView,
   useScroll,
   useTransform,
   type Variants,
@@ -745,20 +744,18 @@ const POSTER_IN: Variants = {
 
 function Panel({
   level,
+  active,
   onWaitlist,
 }: {
   level: Level;
+  active: boolean;
   onWaitlist: (value: string) => void;
 }) {
-  const panelRef = useRef<HTMLElement>(null);
-  const inView = useInView(panelRef, { amount: 0.4 });
-
   const isBoss = level.key === "f";
 
   return (
     <article
-      ref={panelRef}
-      className={`lv-panel${inView ? " on" : ""}`}
+      className={`lv-panel${active ? " on" : ""}`}
       data-level={level.key}
       aria-label={`Level ${level.index}: ${level.title}`}
     >
@@ -775,8 +772,8 @@ function Panel({
         <motion.div
           className="lv-copy"
           variants={PANEL_STAGGER}
-          initial="hidden"
-          animate={inView ? "show" : "hidden"}
+          initial={false}
+          animate="show"
         >
           <motion.p className="lv-kicker" variants={PANEL_RISE}>
             {level.kicker}
@@ -818,8 +815,8 @@ function Panel({
           <motion.div
             className="lv-poster"
             variants={POSTER_IN}
-            initial="hidden"
-            animate={inView ? "show" : "hidden"}
+            initial={false}
+            animate="show"
           >
             <div className="lv-poster-top">
               <span>numeris</span>
@@ -858,6 +855,7 @@ export function LevelShowcase({
   const lastProgressRef = useRef(0);
   const liveRef = useRef(false);
   const settledRef = useRef(0);
+  const lastMetaRef = useRef("");
   const [active, setActive] = useState(0);
   const calm = useCalmMotion();
 
@@ -916,7 +914,11 @@ export function LevelShowcase({
     if (root.dataset.theme !== LEVEL_KEYS[nearest]) {
       root.dataset.theme = LEVEL_KEYS[nearest];
     }
-    setMetaThemeColor(THEME_HEX[mode][LEVEL_KEYS[nearest]]["--bg"]);
+    const metaColor = THEME_HEX[mode][LEVEL_KEYS[nearest]]["--bg"];
+    if (lastMetaRef.current !== metaColor) {
+      lastMetaRef.current = metaColor;
+      setMetaThemeColor(metaColor);
+    }
     setActive((prev) => (prev === nearest ? prev : nearest));
   }, []);
 
@@ -976,7 +978,7 @@ export function LevelShowcase({
             trigger: section,
             start: "top top",
             end: () => "+=" + getDist(),
-            scrub: 0.5,
+            scrub: 0.12,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               liveRef.current = true;
@@ -1143,8 +1145,13 @@ export function LevelShowcase({
       >
         <div className="lv-sticky" ref={stickyRef}>
           <div className="lv-track" ref={trackRef}>
-            {levels.map((level) => (
-              <Panel key={level.key} level={level} onWaitlist={goWaitlist} />
+            {levels.map((level, idx) => (
+              <Panel
+                key={level.key}
+                level={level}
+                active={active === idx}
+                onWaitlist={goWaitlist}
+              />
             ))}
           </div>
 

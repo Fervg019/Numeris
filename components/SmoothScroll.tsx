@@ -26,7 +26,7 @@ export function SmoothScroll() {
 
         const loco = new LocomotiveScroll({
           lenisOptions: {
-            lerp: 0.085,
+            lerp: 0.11,
             wheelMultiplier: 0.95,
             touchMultiplier: 1.3,
             smoothWheel: true,
