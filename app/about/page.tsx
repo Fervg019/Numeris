@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { bankTotals } from "@/lib/bank";
 import { PageShell } from "@/components/PageShell";
-{/* test design review */
+
 export const metadata: Metadata = {
   title: "About · numeris",
   description:
